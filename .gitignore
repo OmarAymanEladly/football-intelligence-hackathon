@@ -1,0 +1,37 @@
+@'
+# Virtual environment
+.venv-hackathon/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Competition data
+data/raw/
+data/processed/
+
+# Generated outputs
+outputs/
+
+# Credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Offline dependencies
+wheelhouse/
+
+# IDE
+.vscode/
+
+# Operating system
+Thumbs.db
+.DS_Store
+'@ | Set-Content -Encoding ascii .gitignore
