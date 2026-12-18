@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { MAP_PROCESSES, mean, num, POS, POS_KEYS, PROCESSES, type Maybe, type Row, type Team } from '../engine/index.ts';
 import { Panel } from '../components/charts.tsx';
 import { useStrip, useWidth } from '../components/screen.ts';
@@ -19,13 +19,14 @@ const dependency = (id: string): Dependency => cached('dep' + stateKey() + id, (
 });
 
 export function Clubs({ id }: { id?: string }) {
-  const strip = useStrip<HTMLElement>();
+  const strip = useStrip<HTMLElement>(), go = useNavigate();
   const t = (id && teamOf(id)) || DATA.teams[0], N = DATA.teams.length;
   const rows = Object.values(cur().byId).filter(r => r.p.teamId === t.id && r.p.minutes >= 270).sort((a, b) => POS_KEYS.indexOf(a.pos) - POS_KEYS.indexOf(b.pos) || b.p.minutes - a.p.minutes);
   const el = rows.filter(r => r.eligible && num(r.cpis)).sort((a, b) => b.cpis! - a.cpis!), dep = dependency(t.id), depRank = 1 + DATA.teams.filter(x => (dependency(x.id).idx ?? -1) > (dep.idx ?? -1)).length;
   const byGap = el.filter(r => r.gap != null).sort((a, b) => b.gap! - a.gap!);
   return <><h1>Club intelligence</h1><p className="lede">Who does each club’s work, and where would it feel an absence?</p>
     <nav className="clubs strip" ref={strip} style={{ margin: '22px 0' }} aria-label="Clubs">{DATA.teams.map(x => <Link key={x.id} to={`/clubs/${x.id}`} aria-current={x === t ? 'page' : undefined}><Crest t={x} size={24} />{x.name}</Link>)}</nav>
+    <div className="clubpick"><Crest t={t} size={40} /><label className="sr" htmlFor="clp">Club</label><select id="clp" value={t.id} onChange={e => void go(`/clubs/${e.target.value}`)}>{DATA.teams.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
     <div className="panel row w" style={{ gap: '20px 40px' }}><div className="row" style={{ gap: 16 }}><Crest t={t} size={64} /><div><h2 style={{ fontSize: 32 }}>{t.name}</h2><p className="muted small"><Finish t={t} />{num(t.points) ? `${isDemo() ? 'Simulated record used in this demo: ' : ''}${t.points} points, ${t.w} won, ${t.d} drawn, ${t.l} lost` : ''}</p></div></div>
       <div className="kp" style={{ marginLeft: 'auto' }}><div><b>{pc(dep.idx)}</b><span>average share held by the busiest player in each process ({ord(depRank)} highest of {N})</span></div><div><b>{el.filter(r => r.rank! <= 3).length}</b><span>in their role’s top three</span></div></div></div>
     <DependencyMap rows={rows} />

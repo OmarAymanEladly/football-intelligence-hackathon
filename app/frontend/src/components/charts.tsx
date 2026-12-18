@@ -1,10 +1,12 @@
-import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useId, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { combine, mean, METRICS, num, POS, PROCESSES, type Pos, type Row, type Scored, type Weights } from '../engine/index.ts';
 import { adjNote, fmt, mval, ord, pc } from '../model/format.ts';
 import { ini, sur } from '../model/players.ts';
 import { useWidth } from './screen.ts';
-import { base, cached, cohort, cur, interval, normW, P, S, stateKey } from '../model/store.ts';
+import { Avatar, css } from './ui.tsx';
+import { initials, photoOf } from '../model/media.ts';
+import { base, cached, cohort, cur, interval, normW, P, PRESETS, S, stateKey, type PresetId } from '../model/store.ts';
 
 export const COLS = ['var(--p1)', 'var(--p2)', 'var(--p3)'];
 const polar = (cx: number, cy: number, r: number, a: number): [number, number] => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
@@ -120,44 +122,114 @@ export function Slope({ d, compact }: { d: SlopeData; compact?: boolean }) {
 }
 
 /* ---- Weight map: which player leads at every possible mix of the three weights ---- */
-const TRI = { W: 520, H: 470, A: [260, 34], B: [30, 432], C: [490, 432] } as const; // A = RIS, B = IPS, C = TCS
+const TRI = { W: 520, H: 480, A: [260, 46], B: [40, 427], C: [480, 427] } as const; // A = RIS, B = IPS, C = TCS
 const triPoint = (r: number, i: number): [number, number] => [TRI.A[0] * r + TRI.B[0] * i + TRI.C[0] * (1 - r - i), TRI.A[1] * r + TRI.B[1] * i + TRI.C[1] * (1 - r - i)];
-export interface WeightMapData { cells: { points: string; m: [number, number]; id: string }[]; top: { r: Row; c: string; p: number }[]; rest: number }
+const xy = ([x, y]: [number, number]): string => `${x.toFixed(1)},${y.toFixed(1)}`;
+const N_MAP = 32;
+type Pt = [number, number];
+export interface WeightMapData {
+  cells: { points: string; m: [number, number]; id: string; lead: number; second: string | null }[];
+  borders: string; top: { r: Row; c: string; p: number }[]; rest: number; at: (w: Weights) => string | null;
+}
+/** Leader at every mix. The border between two players is where their weighted scores are equal, so it is found exactly on each edge of the grid. */
 export const weightMap = (pos: Pos): WeightMapData => cached('wm' + stateKey() + pos, () => {
-  const co = cohort(pos), N = 26, cells: WeightMapData['cells'] = [], cnt: Record<string, number> = {};
+  const co = cohort(pos), N = N_MAP, wOf = (r: number, i: number) => ({ ris: r, ips: i, tcs: 1 - r - i });
+  const rank = (w: Weights) => { let a: Row | null = null, av = -Infinity, b: Row | null = null, bv = -Infinity; for (const r of co) { const x = combine(r, w) ?? -Infinity; if (x > av) { b = a; bv = av; a = r; av = x; } else if (x > bv) { b = r; bv = x; } } return { a, av, b, bv }; };
+  const V: Record<string, { w: Weights; p: Pt; r: ReturnType<typeof rank> }> = {};
+  for (let a = 0; a <= N; a++) for (let b = 0; a + b <= N; b++) { const w = wOf(a / N, b / N); V[a + ',' + b] = { w, p: triPoint(a / N, b / N), r: rank(w) }; }
+  const cells: WeightMapData['cells'] = [], area: Record<string, number> = {}, borders: string[] = [];
+  const shoelace = (q: Pt[]) => Math.abs(q.reduce((s, [x, y], i) => { const [u, v] = q[(i + 1) % q.length]; return s + x * v - u * y; }, 0)) / 2;
+  const cross = (P1: typeof V[string], P2: typeof V[string], A: Row, B: Row): Pt => {
+    const d1 = (combine(A, P1.w) ?? 0) - (combine(B, P1.w) ?? 0), d2 = (combine(A, P2.w) ?? 0) - (combine(B, P2.w) ?? 0), u = d1 / (d1 - d2), t = Number.isFinite(u) ? Math.min(1, Math.max(0, u)) : .5;
+    return [P1.p[0] + (P2.p[0] - P1.p[0]) * t, P1.p[1] + (P2.p[1] - P1.p[1]) * t];
+  };
+  const add = (q: Pt[], vs: typeof V[string][]) => {
+    const r = vs[0].r, id = r.a!.id, m = vs.map(v => v.w), lead = mean(vs.map(v => v.r.av - v.r.bv));
+    area[id] = (area[id] || 0) + shoelace(q);
+    cells.push({ points: q.map(xy).join(' '), m: [mean(m.map(w => w.ris)), mean(m.map(w => w.ips))], id, lead: Number.isFinite(lead) ? lead : 99, second: r.b?.id ?? null });
+  };
+  const seg = (a: Pt, b: Pt) => borders.push(`M${xy(a)}L${xy(b)}`);
   for (let a = 0; a < N; a++) for (let b = 0; a + b < N; b++) for (const up of [true, false]) {
     if (!up && a + b >= N - 1) continue;
-    const v = up ? [[a, b], [a + 1, b], [a, b + 1]] : [[a + 1, b], [a, b + 1], [a + 1, b + 1]], m: [number, number] = [mean(v.map(q => q[0])) / N, mean(v.map(q => q[1])) / N], w = { ris: m[0], ips: m[1], tcs: 1 - m[0] - m[1] };
-    let best = co[0], bv = -1;
-    for (const r of co) { const x = combine(r, w)!; if (x > bv) { bv = x; best = r; } }
-    cnt[best.id] = (cnt[best.id] || 0) + 1;
-    cells.push({ points: v.map(([p, q]) => triPoint(p / N, q / N).map(z => z.toFixed(1)).join()).join(' '), m, id: best.id });
+    const t = (up ? [[a, b], [a + 1, b], [a, b + 1]] : [[a + 1, b], [a, b + 1], [a + 1, b + 1]]).map(([p, q]) => V[p + ',' + q]), ids = t.map(v => v.r.a!.id);
+    if (ids[0] === ids[1] && ids[1] === ids[2]) { add(t.map(v => v.p), t); continue; }
+    const odd = ids.findIndex((x, i) => ids[(i + 1) % 3] === ids[(i + 2) % 3] && x !== ids[(i + 1) % 3]);
+    if (odd >= 0) {
+      const L = t[odd], [P, Q] = [t[(odd + 1) % 3], t[(odd + 2) % 3]], A = P.r.a!, B = L.r.a!, x1 = cross(P, L, A, B), x2 = cross(Q, L, A, B);
+      add([L.p, x2, x1], [L]); add([P.p, Q.p, x2, x1], [P, Q]); seg(x1, x2); continue;
+    }
+    const g: Pt = [mean(t.map(v => v.p[0])), mean(t.map(v => v.p[1]))];
+    t.forEach((v, i) => { const n = t[(i + 1) % 3], pv = t[(i + 2) % 3], m1 = cross(v, n, v.r.a!, n.r.a!), m0 = cross(pv, v, pv.r.a!, v.r.a!); add([v.p, m1, g, m0], [v]); seg(g, m1); });
   }
-  const bl = base().leaders[pos]?.id, order = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  const ids = [...new Set([...(bl && cnt[bl] ? [bl] : []), ...order])].slice(0, 3), top = ids.map((id, i) => ({ r: P(id)!, c: COLS[i], p: 100 * cnt[id] / cells.length }));
-  return { cells, top, rest: 100 - top.reduce((s, x) => s + x.p, 0) };
+  const whole = Object.values(area).reduce((s, x) => s + x, 0), bl = base().leaders[pos]?.id, order = Object.entries(area).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const ids = [...new Set([...(bl && area[bl] ? [bl] : []), ...order])].slice(0, 3), top = ids.map((id, i) => ({ r: P(id)!, c: COLS[i], p: 100 * area[id] / whole }));
+  return { cells, borders: borders.join(''), top, rest: Math.max(0, 100 - top.reduce((s, x) => s + x.p, 0)), at: w => rank({ ris: w.ris / 100, ips: w.ips / 100, tcs: w.tcs / 100 }).a?.id ?? null };
 });
+
+const CORNERS = [['ris', TRI.A, 'Team-relative'], ['ips', TRI.B, 'Individual'], ['tcs', TRI.C, 'Contribution']] as const;
+/** The map itself: regions shaded by how clearly their player leads, photos on the larger regions, presets as diamonds, the current mix as a ring. */
 export function WeightMap({ d, onPick }: { d: WeightMapData; onPick: (w: Weights) => void }) {
-  const [ref, width] = useWidth(TRI.W), font = (px: number) => Math.min(px * 1.6, px * TRI.W / width);
+  const uid = useId().replace(/:/g, ''), [ref, width] = useWidth(TRI.W), k = Math.min(2.2, TRI.W / width), f = (px: number) => px * k;
   const col = (id: string) => d.top.find(x => x.r.id === id)?.c ?? 'var(--p0)', w = normW(S.cfg.w), [px, py] = triPoint(w.ris / 100, w.ips / 100);
   const click = (e: MouseEvent<SVGSVGElement>) => {
+    if ((e.target as Element).closest('[role=button]')) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse()), { A, B, C } = TRI;
     const ris = (p.y - B[1]) / (A[1] - B[1]), tcs = (p.x - B[0] - (A[0] - B[0]) * ris) / (C[0] - B[0]), ips = 1 - ris - tcs;
     if (Math.min(ris, tcs, ips) < -.02) return;
     const q = (v: number) => Math.max(0, Math.round(v * 20) * 5), o = { ips: q(ips), tcs: q(tcs), ris: 0 };
     o.ris = Math.max(0, 100 - o.ips - o.tcs); onPick(o);
   };
-  return <svg className="ch" id="tri" ref={ref} onClick={click} viewBox={`0 0 ${TRI.W} ${TRI.H}`} style={{ maxWidth: 520, cursor: 'crosshair', margin: 'auto' }} role="img" aria-label="Map of leaders by weight mix">
-    {d.cells.map((c, i) => <polygon key={i} points={c.points} fill={col(c.id)} stroke={col(c.id)} strokeWidth=".6" />)}
-    {d.top.map(({ r }) => {
-      const cs = d.cells.filter(c => c.id === r.id);
-      if (cs.length < d.cells.length * .07) return null;
-      const [x, y] = triPoint(mean(cs.map(c => c.m[0])), mean(cs.map(c => c.m[1])));
-      return <text key={r.id} x={x} y={y + 5} textAnchor="middle" style={{ font: `600 ${font(16)}px var(--disp)`, fill: '#fff', paintOrder: 'stroke', stroke: '#0009', strokeWidth: 3 }}>{ini(r.p)}</text>;
+  const grid = [.2, .4, .6, .8].flatMap(t => [[triPoint(t, 1 - t), triPoint(t, 0)], [triPoint(1 - t, t), triPoint(0, t)], [triPoint(1 - t, 0), triPoint(0, 1 - t)]]);
+  const name = (id: string | null) => id ? P(id)?.p.name ?? '' : '';
+  const marks: Pt[] = [[px, py], ...(Object.keys(PRESETS) as PresetId[]).map(id => { const p = normW(PRESETS[id].w); return triPoint(p.ris / 100, p.ips / 100); })];
+  /** Where a player's photo goes: near the middle of their region, but clear of the diamonds and the ring. */
+  const spot = (id: string): Pt | null => {
+    const all = d.cells.filter(c => c.id === id).map(c => ({ c, at: triPoint(c.m[0], c.m[1]) }));
+    if (!all.length) return null;
+    const R = f(19), h = TRI.B[1] - TRI.A[1], inside = all.filter(({ c: { m } }) => m[0] * h >= R + f(26) && m[1] * h >= f(6) && (1 - m[0] - m[1]) * h >= f(6)), cs = inside;
+    if (!cs.length) return null;
+    const mid: Pt = [mean(cs.map(q => q.at[0])), mean(cs.map(q => q.at[1]))], gap = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    return cs.reduce((best, q) => { const label: Pt = [q.at[0], q.at[1] + R + f(12)], v = Math.min(3 * R, ...marks.flatMap(m => [gap(m, q.at), gap(m, label) + f(6)])) + Math.min(1, q.c.lead / 4) * R - .25 * gap(q.at, mid); return v > best.v ? { v, at: q.at } : best; }, { v: -Infinity, at: mid }).at;
+  };
+  return <svg className="ch wmap" id="tri" ref={ref} onClick={click} viewBox={`0 0 ${TRI.W} ${TRI.H}`} style={{ maxWidth: 540, cursor: 'crosshair', margin: 'auto' }} role="img" aria-label="Map of leaders by weight mix">
+    <defs>{CORNERS.map(([a, p], i) => { const [b, q] = CORNERS[(i + 1) % 3]; return <linearGradient key={a} id={`${uid}${a}`} gradientUnits="userSpaceOnUse" x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]}><stop offset="0" stopColor={`var(--${a})`} /><stop offset="1" stopColor={`var(--${b})`} /></linearGradient>; })}
+      {d.top.map((_, i) => <clipPath key={i} id={`${uid}c${i}`}><circle r={f(19)} /></clipPath>)}</defs>
+    <g>{d.cells.map((c, i) => <polygon key={i} points={c.points} fill={col(c.id)} fillOpacity={(.34 + .66 * Math.min(1, c.lead / 7)).toFixed(2)} stroke={col(c.id)} strokeOpacity=".3" strokeWidth=".6" strokeLinejoin="round"
+      data-tip={`Individual ${fmt(100 * c.m[1])}% · Contribution ${fmt(100 * (1 - c.m[0] - c.m[1]))}% · Team-relative ${fmt(100 * c.m[0])}%\nLeader: ${name(c.id)}${c.second ? `\n${c.lead < .05 ? 'Level with' : `${fmt(c.lead, 1)} points ahead of`} ${name(c.second)}` : ''}`} />)}</g>
+    <g className="grid">{grid.map(([a, b], i) => <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />)}</g>
+    <path d={d.borders} fill="none" stroke="var(--panel)" strokeWidth={f(2.6)} strokeLinecap="round" pointerEvents="none" />
+    {CORNERS.map(([a, p], i) => { const q = CORNERS[(i + 1) % 3][1]; return <line key={a} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={`url(#${uid}${a})`} strokeWidth="4" strokeLinecap="round" />; })}
+    {d.top.map(({ r, c, p: share }, i) => {
+      if (share < 6) return null;
+      const at = spot(r.id);
+      if (!at) return null;
+      const [x, y] = at, photo = photoOf(r), R = f(19);
+      return <g key={r.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} pointerEvents="none">
+        <circle r={R + 3} fill="var(--panel)" /><circle r={R} fill={r.t.colors[0] || '#33415F'} />
+        <text y={f(5)} textAnchor="middle" style={{ font: `700 ${f(13)}px var(--disp)`, fill: '#fff' }}>{initials(r.p.name)}</text>
+        {photo ? <image href={photo} x={-R} y={-R} width={2 * R} height={2 * R} clipPath={`url(#${uid}c${i})`} preserveAspectRatio="xMidYMid slice" /> : null}
+        <circle r={R + 1.5} fill="none" stroke={c} strokeWidth={f(2.5)} />
+        <text className="hi" y={R + f(17)} textAnchor="middle" style={{ fontSize: f(13), paintOrder: 'stroke', stroke: 'var(--panel)', strokeWidth: f(4), strokeLinejoin: 'round' }}>{sur(r.p)}</text></g>;
     })}
-    <circle cx={px} cy={py} r="9" fill="var(--ink)" stroke="var(--bg)" strokeWidth="3" />
-    <text className="hi" x={TRI.A[0]} y="20" textAnchor="middle" style={{ fontSize: font(12) }}>All team-relative</text><text className="hi" x={TRI.B[0] - 20} y={444 + font(12)} style={{ fontSize: font(12) }}>All individual</text><text className="hi" x={TRI.C[0] + 20} y={444 + font(12)} textAnchor="end" style={{ fontSize: font(12) }}>All contribution</text>
+    {(Object.keys(PRESETS) as PresetId[]).map(id => {
+      const p = normW(PRESETS[id].w), [x, y] = triPoint(p.ris / 100, p.ips / 100), s = f(6), pick = () => onPick({ ...PRESETS[id].w });
+      return <path key={id} className="preset" role="button" tabIndex={0} aria-label={`Try the ${PRESETS[id].name} mix`} onClick={pick} onKeyDown={onKey(pick)} d={`M${x} ${y - s}L${x + s} ${y}L${x} ${y + s}L${x - s} ${y}Z`}
+        data-tip={`${PRESETS[id].name}: ${fmt(p.ips)} / ${fmt(p.tcs)} / ${fmt(p.ris)}\n${PRESETS[id].d}`} />;
+    })}
+    <g transform={`translate(${px.toFixed(1)} ${py.toFixed(1)})`} pointerEvents="none"><circle className="pulse" r={f(9)} fill="none" stroke="var(--ink)" strokeWidth="2" /><circle r={f(8)} fill="var(--ink)" stroke="var(--bg)" strokeWidth={f(3)} /></g>
+    {CORNERS.map(([a, p, t], i) => <g key={a}><circle cx={p[0]} cy={p[1]} r={f(6)} fill={`var(--${a})`} stroke="var(--panel)" strokeWidth="2" />
+      <text className="hi" x={p[0] + (i === 0 ? 0 : i === 1 ? -6 : 6)} y={i === 0 ? p[1] - f(14) : p[1] + f(26)} textAnchor={i === 0 ? 'middle' : i === 1 ? 'start' : 'end'} style={{ fontSize: f(12.5) }}>All {t.toLowerCase()}</text></g>)}
   </svg>;
+}
+
+/** Under the map: the current mix, and the leaders with their share of the map. */
+export function WeightLegend({ d }: { d: WeightMapData }) {
+  const w = normW(S.cfg.w), here = d.at(w);
+  return <div className="wleg">
+    <p className="small"><span className="muted">Current mix</span> <b style={{ color: 'var(--ips)' }}>IPS {fmt(w.ips)}</b> · <b style={{ color: 'var(--tcs)' }}>TCS {fmt(w.tcs)}</b> · <b style={{ color: 'var(--ris)' }}>RIS {fmt(w.ris)}</b>{here ? <> <span className="muted">· leader there</span> <b>{P(here)?.p.name}</b></> : null}</p>
+    <div className="wcards">{d.top.map(({ r, c, p }) => <Link key={r.id} to={`/player/${r.id}`} className="wcard" style={css({ '--c': c })}><Avatar r={r} size={38} /><span><b>{r.p.name}</b><small>{r.t.name}</small><span className="bar"><i style={{ width: `${p}%` }} /></span></span><span className="num">{fmt(p)}%</span></Link>)}
+      {d.rest > .5 ? <div className="wcard" style={css({ '--c': 'var(--p0)' })}><span /><span><b>Others</b><span className="bar"><i style={{ width: `${d.rest}%` }} /></span></span><span className="num">{fmt(d.rest)}%</span></div> : null}</div>
+    <p className="note">Paler ground means a narrow lead: there, a small change of weights hands first place to someone else. Diamonds are the preset models; click one, or anywhere in the triangle, to try that mix.</p></div>;
 }
 
 /** Point estimate with its resampling interval. */
