@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { mean, METRICS, num, POS, POS_KEYS, spearman, WEIGHT_GRID, type Dim, type PartKey, type Row, type Weights } from '../engine/index.ts';
-import { Panel, Slope, slopeData, WeightMap, weightMap } from '../components/charts.tsx';
-import { Avatar, Bar, css, PosSeg, Range, Seg, Slider, Un } from '../components/ui.tsx';
+import { Panel, Slope, slopeData, WeightLegend, WeightMap, weightMap } from '../components/charts.tsx';
+import { Avatar, Bar, PosSeg, Range, Seg, Slider, Un } from '../components/ui.tsx';
 import { fmt } from '../model/format.ts';
 import { DIM, DIMS, ini, sur } from '../model/players.ts';
 import { base, cohort, cur, isCustom, isDemo, normW, PRESETS, resampleFreq, resamplingOutdated, resetModel, S, scoreWith, setPreset, stab, syncPreset, update, type PresetId } from '../model/store.ts';
@@ -53,8 +53,8 @@ function Output() {
   const ablation = Object.keys(POS[pos].ips).map(k => { const a = scoreWith({ ...S.cfg, drop: k }).ranks[pos]; return { k, l: a[0], rho: spearman(a.map(r => r.cpis!), a.map(r => C.byId[r.id].cpis!)) }; });
   const verdict: ReactNode = leadTop >= 85 ? 'a robust pick' : leadTop >= 50 ? 'usually first, but the weights matter' : 'a pick that depends on the weights';
   return <div className="stack" style={{ gap: 20 }}>{head}{agreement}{pick}
-    <div className="grid gm"><Panel title="Weight map" sub="Every point in the triangle is a mix of the three dimensions; the colour shows who leads there. Click to try a mix. The dot is the current one. Percentages are shares of the whole triangle."><WeightMap d={wm} onPick={x => update(() => { S.cfg.w = x; syncPreset(); })} />
-      <div className="leg" style={{ justifyContent: 'center' }}>{wm.top.map(x => <span key={x.r.id}><i style={css({ '--c': x.c })} />{x.r.p.name} ({x.r.t.name}) {fmt(x.p)}%</span>)}{wm.rest > .5 ? <span><i style={css({ '--c': 'var(--p0)' })} />Others {fmt(wm.rest)}%</span> : null}</div></Panel>
+    <div className="grid gm"><Panel title="Weight map" sub="Every point in the triangle is one way to weight the three dimensions. Each region belongs to the player who ranks first under those weights; the ring is the model you are using now."><WeightMap d={wm} onPick={x => update(() => { S.cfg.w = x; syncPreset(); })} />
+      <WeightLegend d={wm} /></Panel>
       <Panel title="Who stays near the top?" sub={`Share of scenarios in the top three. “Weight mixes” changes our assumptions; “Resampled” changes which ${isDemo() ? 'synthetic ' : ''}matches were played.`}
         note={<>{lead.p.name} leads {fmt(leadTop)}% of the {WEIGHT_GRID.length} mixes: {verdict}. A frequency across assumptions, not a probability of being the best. The mixes are every 10-point step with at least 10% on each dimension, so this differs from the area on the weight map{area ? ` (${fmt(area.p)}%)` : ''}.<ResamplingNote /></>}>
         <div className="small muted" style={{ ...cols, textAlign: 'right', marginBottom: 6 }}><span /><span>Weight mixes</span><span>Resampled</span></div>
