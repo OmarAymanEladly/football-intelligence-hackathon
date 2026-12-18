@@ -3,11 +3,18 @@
 //
 //   node app/backend/tools/generate-demo-data.mjs                 writes app/backend/data/demo-dataset.json
 //   node app/backend/tools/generate-demo-data.mjs --recovery 26   re-measures recovery.json over 26 leagues first
+//   node app/backend/tools/generate-demo-data.mjs --no-ratings    ignores ratings-365.local.json (see below)
 //
 // Identities, roles and real minutes come from roster.json (see build_roster.py). Real minutes only decide how often a
 // player is picked. Every goal, xG value, result and ability below is drawn from a seeded random process and is not an
 // opinion about any player. Two things lean on reality: players who start often draw their ability from a slightly
 // higher range, and the ten clubs with a known finishing position are stronger the higher they finished.
+//
+// If ratings-365.local.json is present (git-ignored, made on your machine by ratings-365.local.py), the simulation
+// leans on real 2025-26 form instead: a player's ability follows their minute-weighted 365Scores rating, compared only
+// with players in the same position and pulled toward average when they played few matches, and the clubs without a
+// known finishing position are as strong as their real points per game. The ratings never enter the dataset; only the
+// simulated statistics they shape do. Without the file the generator falls back to the rules above and says so.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_CFG, POS_KEYS, scoreLeague, spearman } from '../../frontend/src/engine/index.ts';
@@ -19,6 +26,29 @@ const SEED = 2026, DRAWS = 60;
 
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const sum = a => a.reduce((x, y) => x + y, 0);
+const RATINGS_FILE = here('./ratings-365.local.json');
+const RATINGS = fs.existsSync(RATINGS_FILE) ? JSON.parse(fs.readFileSync(RATINGS_FILE, 'utf8')) : null;
+/** --no-ratings keeps the old rules but still reports agreement, to compare before and after. */
+const USE_RATINGS = RATINGS && !process.argv.includes('--no-ratings');
+/** Within-position z-score of each rated player, shrunk toward 0 by matches played: n/(n+5). */
+const FORM = (() => {
+  if (!USE_RATINGS) return new Map();
+  const all = ROSTER.flatMap(c => c.players).map(p => ({ p, r: RATINGS.players[p.id] })).filter(x => x.r), out = new Map();
+  for (const pos of POS_KEYS) {
+    const g = all.filter(x => x.p.position === pos), base = g.filter(x => x.r.minutes >= 270), m = sum(base.map(x => x.r.rating)) / base.length;
+    const sd = Math.sqrt(sum(base.map(x => (x.r.rating - m) ** 2)) / (base.length - 1)) || 1;
+    g.forEach(x => out.set(x.p.id, cl((x.r.rating - m) / sd, -2.5, 2.5) * x.r.matches / (x.r.matches + 5)));
+  }
+  return out;
+})();
+/** Strength for clubs without a known finish, read off a straight line through the known clubs' (points per game, strength). */
+const strFromPpg = (() => {
+  const ppg = USE_RATINGS ? RATINGS.clubPpg : null, KNOWN = [.6, .5, .45, .25, .15, .05, -.05, -.1, -.15, -.2];
+  if (!ppg) return null;
+  const xs = [], ys = []; ROSTER.forEach((c, i) => { if (c.official && ppg[c.id] != null) { xs.push(ppg[c.id]); ys.push(KNOWN[i]); } });
+  const mx = sum(xs) / xs.length, my = sum(ys) / ys.length, b = sum(xs.map((x, i) => (x - mx) * (ys[i] - my))) / sum(xs.map(x => (x - mx) ** 2));
+  return id => ppg[id] == null ? null : Math.min(-.21, my + b * (ppg[id] - mx));
+})();
 
 const ON = ['dribbles', 'boxTouches', 'f3Passes', 'progPasses', 'progCarries', 'crosses', 'passes', 'turnovers'];
 const OFF = ['tackles', 'interceptions', 'recoveries', 'blocks', 'clearances', 'duels', 'aerials', 'crossesClaimed', 'sweeper'];
@@ -86,14 +116,17 @@ export function simulate(seed, draws) {
 
   // Simulated strength follows the real finishing order for the ten clubs we know; the others are random below them.
   const KNOWN = [.6, .5, .45, .25, .15, .05, -.05, -.1, -.15, -.2];
-  const teams = ROSTER.map((c, i) => { const str = c.official ? KNOWN[i] : -.22 - .25 * rnd(); return { ...c, i, str, places: formation(c.players), poss: cl(50 + str * 16 + N(0, 1.5), 38, 62) }; });
+  const teams = ROSTER.map((c, i) => { const rough = -.22 - .25 * rnd(), str = c.official ? KNOWN[i] : strFromPpg?.(c.id) ?? rough; return { ...c, i, str, places: formation(c.players), poss: cl(50 + str * 16 + N(0, 1.5), 38, 62) }; });
   const P = [];
   teams.forEach(t => {
     const share = targetShares(t.players, t.places);
     POS_KEYS.forEach((pos, pi) => {
       [...t.players].filter(q => q.position === pos).sort((a, b) => b.realMinutes - a.realMinutes).forEach(who => {
-        const tal = N((share.get(who.id) || 0) >= .5 ? .35 : -.45, .85) + t.str * .5, sk = {};
-        [...Object.keys(BASE), ...Object.keys(RATE), 'shoot', 'create', 'finish', 'stop'].forEach(k => { sk[k] = .65 * tal + N(0, .75); });
+        const form = FORM.get(who.id), guess = N((share.get(who.id) || 0) >= .5 ? .35 : -.45, .85) + t.str * .5, sk = {};
+        // with ratings: rated players follow their form; anyone without a rating is treated as average for their club
+        const tal = !USE_RATINGS ? guess : form == null ? .3 * t.str + N(0, .45) : 1.25 * form + .3 * t.str + N(0, .3);
+        const load = USE_RATINGS ? .8 : .65, spread = USE_RATINGS ? .6 : .75;
+        [...Object.keys(BASE), ...Object.keys(RATE), 'shoot', 'create', 'finish', 'stop'].forEach(k => { sk[k] = load * tal + N(0, spread); });
         P.push({ id: who.id, name: who.name, basis: who.roleBasis, t, pos, pi, tal, sk, tau: .10 * tal + N(0, .17), share: share.get(who.id) || 0, mins: 0, out: new Set() });
       });
     });
@@ -325,5 +358,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log('KB', fs.statSync(OUT).size / 1024 | 0, 'matches', ds.matches.length, 'shots', nShots, 'goals', sum(ds.matches.map(m => m.hg + m.ag)), 'minutes agreement', rho.toFixed(3), JSON.stringify(ds.validation));
   console.table(ds.teams.map(t => ({ club: t.id, m: t.matches, pts: t.points, gf: t.gf, ga: t.ga, poss: t.possession, shape: Object.values(formation(ROSTER.find(c => c.id === t.id).players)).map(x => x.toFixed(1)).join(' '), real: t.official?.position })));
   const name = Object.fromEntries(ds.players.map(p => [p.id, p.name]));
+  if (!RATINGS) console.warn('ratings-365.local.json not found: abilities use the fallback rules (see the top of this file)');
+  else POS_KEYS.forEach(k => {
+    const q = R.ranks[k].filter(r => RATINGS.players[r.id] && RATINGS.players[r.id].minutes >= 450);
+    console.log(k, 'agreement with 365Scores rating, rank correlation over', q.length, 'players: impact', (spearman(q.map(r => r.cpis), q.map(r => RATINGS.players[r.id].rating)) ?? NaN).toFixed(2), '| IPS', (spearman(q.map(r => r.ips), q.map(r => RATINGS.players[r.id].rating)) ?? NaN).toFixed(2));
+  });
   POS_KEYS.forEach(k => console.log(k, R.ranks[k].length, R.ranks[k].slice(0, 4).map(r => `${name[r.id]}/${r.p.teamId} ${r.cpis.toFixed(1)} [${r.ips | 0},${r.tcs | 0},${r.ris | 0}] t#${r.rankTrad} min ${r.p.minutes}`).join(' || ')));
 }

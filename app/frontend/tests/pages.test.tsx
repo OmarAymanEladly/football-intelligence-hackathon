@@ -32,8 +32,8 @@ function healthy(main: Element) {
 }
 
 setDataset(demo());
-const leaders = POS_KEYS.map(k => cur().leaders[k]!.id), fw = cur().ranks.FW.slice(0, 3).map(r => r.id), zero = DATA.players.find(p => !p.minutes)!.id, always = DATA.players.find(p => p.participation?.segment?.adj === null)!.id;
-const PAGES = ['/', ...POS_KEYS.map(k => `/rankings/${k}`), ...[...leaders, zero, always].map(id => `/player/${id}`), '/compare', `/compare/${fw.join()}`, '/discover', '/clubs', '/clubs/ZAM', '/lab', '/fan', '/fan/daily', '/fan/guess', '/fan/higher-lower', '/fan/quiz', '/fan/predict', '/fan/xi'];
+const leaders = POS_KEYS.map(k => cur().leaders[k]!.id), fw = cur().ranks.FW.slice(0, 3).map(r => r.id), fewest = DATA.players.reduce((a, p) => (p.minutes ?? 0) < (a.minutes ?? 0) ? p : a).id, always = DATA.players.find(p => p.participation?.segment?.adj === null)!.id;
+const PAGES = ['/', ...POS_KEYS.map(k => `/rankings/${k}`), ...[...leaders, fewest, always].map(id => `/player/${id}`), '/compare', `/compare/${fw.join()}`, '/discover', '/clubs', '/clubs/ZAM', '/lab', '/fan', '/fan/daily', '/fan/guess', '/fan/higher-lower', '/fan/quiz', '/fan/predict', '/fan/xi'];
 
 describe('every page draws without errors', () => {
   for (const tier of ['A', 'B', 'C'] as const) it.each(PAGES)(`tier ${tier}: %s`, async hash => healthy(await open('#' + hash, demo(), tier === 'A' ? null : tier)));
