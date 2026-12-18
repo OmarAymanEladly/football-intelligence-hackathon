@@ -1,4 +1,3 @@
-@'
 # Virtual environment
 .venv-hackathon/
 .venv/
@@ -34,4 +33,10 @@ wheelhouse/
 # Operating system
 Thumbs.db
 .DS_Store
-'@ | Set-Content -Encoding ascii .gitignore
+
+# Tacticly app
+node_modules/
+dist/
+.venv*/
+.vercel/
+*.tsbuildinfo

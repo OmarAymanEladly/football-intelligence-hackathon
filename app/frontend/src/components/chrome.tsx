@@ -1,0 +1,90 @@
+/* Everything around the page: demo notice, navigation, search, tooltip and toast. */
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { clamp, POS, TIERS } from '../engine/index.ts';
+import { Fan } from '../fan/progress.ts';
+import { fmt } from '../model/format.ts';
+import { matchesQuery } from '../model/players.ts';
+import { BRAND, cur, DATA, FEATURES, isCustom, isDemo, normW, PRESETS, resamplingOutdated, resetModel, S, savePrefs, tier, update } from '../model/store.ts';
+import { toast, useToast } from '../model/toast.ts';
+import { Avatar, Crest } from './ui.tsx';
+
+const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/DM', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], null, ['lab', 'Model lab'], ['method', 'Method'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
+
+export function Strip() {
+  const w = normW(S.cfg.w), [head, ...rest] = (DATA.meta.notice || 'DEMO MODE — Synthetic performance data. Rankings do not represent actual player performance.').split('DEMO MODE');
+  return <div className="strip" role="note"><div className="wrap">
+    <span className="nt">{isDemo() ? (rest.length ? <>{head}<b>DEMO MODE</b>{rest.join('DEMO MODE')}</> : <><b>DEMO MODE</b> — {head}</>) : <b>{DATA.meta.label}</b>}</span>
+    {S.origin === 'backup' ? <span role="status"><b>Backup data</b>: live data could not be loaded, so this is the copy that ships with the site.</span> : null}
+    <span>Model {S.preset ? PRESETS[S.preset].name.replace('Tacticly d', 'D') : 'custom'}, {fmt(w.ips)} / {fmt(w.tcs)} / {fmt(w.ris)}</span>
+    {tier() !== 'A' || DATA.maxTier !== 'A' ? <span>Data tier {tier()}: {TIERS[tier()].name.toLowerCase()}</span> : null}
+    {resamplingOutdated() ? <span>Resampling ranges still use the default rules</span> : null}
+    <span className="sp" />
+    {isCustom() ? <button onClick={() => { update(resetModel); toast('Default model restored'); }}>Restore default model</button> : null}
+    {S.tier ? <button onClick={() => { update(() => { S.tier = null; }); toast('Full data restored'); }}>Restore full data</button> : null}
+    <Link to="/method?at=data" style={{ fontWeight: 600 }}>Data status</Link>
+  </div></div>;
+}
+
+function Search() {
+  const [q, setQ] = useState(''), [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), go = useNavigate(), v = q.trim().toLowerCase();
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) { e.preventDefault(); input.current?.focus(); }
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const click = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('keydown', key); document.addEventListener('click', click);
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('click', click); };
+  }, []);
+  const clubs = v ? DATA.teams.filter(t => t.name.toLowerCase().includes(v)).slice(0, 3) : [];
+  const players = v ? Object.values(cur().byId).filter(r => matchesQuery(r, v)).sort((a, b) => (b.eligible ? b.cpis ?? 0 : 0) - (a.eligible ? a.cpis ?? 0 : 0)).slice(0, 6) : [];
+  const first = clubs[0] ? `/clubs/${clubs[0].id}` : players[0] ? `/player/${players[0].id}` : null;
+  const leave = () => { setQ(''); setOpen(false); input.current?.blur(); };
+  return <div className="search" ref={box}><label className="sr" htmlFor="q">Search players and clubs</label>
+    <input type="search" id="q" ref={input} placeholder="Search" autoComplete="off" value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onKeyDown={e => { if (e.key === 'Enter' && first) { void go(first); leave(); } }} />
+    {open && v ? <div className="drop" onClick={e => { if ((e.target as Element).closest('a')) leave(); }}>
+      {clubs.map(t => <Link key={t.id} to={`/clubs/${t.id}`}><Crest t={t} size={26} /><span>{t.name}</span></Link>)}
+      {players.map(r => <Link key={r.id} to={`/player/${r.id}`}><Avatar r={r} size={32} /><span>{r.p.name}<br /><small className="muted">{r.t.name}, {POS[r.pos].one}</small></span></Link>)}
+      {first ? null : <p className="muted" style={{ padding: 8 }}>No player or club by that name.</p>}</div> : null}</div>;
+}
+
+const Logo = () => <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#0D2A1D" stroke="#2F5C45" /><path d="M20 1V39" stroke="#EAF6EE" strokeOpacity=".22" />
+  <circle cx="20" cy="20" r="11.5" fill="none" stroke="#D4FF3A" strokeOpacity=".28" strokeWidth="1.2" /><circle cx="20" cy="20" r="7.2" fill="none" stroke="#D4FF3A" strokeOpacity=".6" strokeWidth="1.4" />
+  <path d="M20 20L8.5 10.5M20 20L32 12M20 20L12 31.5M20 20L31 30" stroke="#EAF6EE" strokeOpacity=".75" strokeWidth="1.3" strokeLinecap="round" />
+  <g fill="#EAF6EE"><circle cx="8.5" cy="10.5" r="2.5" /><circle cx="32" cy="12" r="2.5" /><circle cx="12" cy="31.5" r="2.5" /><circle cx="31" cy="30" r="2.5" /></g><circle cx="20" cy="20" r="4.4" fill="#D4FF3A" /></svg>;
+
+export function Header() {
+  const at = useLocation().pathname.slice(1).split('/')[0];
+  const isHere = (to: string) => to.split('/')[0] === at || (at === 'player' && to.startsWith('rank'));
+  return <header className="top"><div className="wrap">
+    <Link className="brand" to="/" aria-label={`${BRAND} home`}><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></Link>
+    <nav className="main" id="nav" aria-label="Main">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined}>{n[1]}</Link> : <span key={i} className="gap" />)}</nav>
+    <div className="tools"><Search />
+      <button className="ic" id="an" aria-pressed={S.analyst} onClick={() => { update(() => { S.analyst = !S.analyst; S.method = S.analyst ? 'tech' : 'simple'; savePrefs(); }); toast(S.analyst ? 'Analyst mode on: technical detail shown' : 'Analyst mode off'); }}>Analyst<span className="lbl"> mode</span></button>
+      <button className="ic" id="th" aria-label="Switch colour theme" onClick={() => update(() => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; savePrefs(); })}>{S.theme === 'dark' ? 'Light' : 'Dark'}</button>
+      {FEATURES.fanZone ? <Link className="ic" id="pts" to="/fan" style={{ textDecoration: 'none' }}>{Fan.points} pts</Link> : null}</div>
+  </div></header>;
+}
+
+export const Footer = () => <footer><div className="wrap"><span>{BRAND}: which players mattered most to their own teams. Prototype for the KoraStats × Koratech Football Intelligence Hackathon.</span><span>Estimates are associations, not proof of cause.</span></div></footer>;
+
+/** One tooltip for the whole page: any element with data-tip gets it on hover or keyboard focus. */
+export function Tooltip() {
+  const ref = useRef<HTMLDivElement>(null), path = useLocation();
+  useEffect(() => { if (ref.current) ref.current.style.opacity = '0'; }, [path]);
+  useEffect(() => {
+    const tip = ref.current!, hide = () => { tip.style.opacity = '0'; };
+    const find = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>('[data-tip]') ?? null;
+    const show = (t: HTMLElement, x: number, y: number) => {
+      tip.textContent = t.dataset.tip ?? ''; const b = tip.getBoundingClientRect();
+      tip.style.left = clamp(x + 14, 8, innerWidth - b.width - 8) + 'px'; tip.style.top = (y + 18 + b.height > innerHeight ? y - b.height - 12 : y + 18) + 'px'; tip.style.opacity = '1';
+    };
+    const move = (e: PointerEvent) => { const t = find(e); if (t) show(t, e.clientX, e.clientY); else hide(); };
+    const focus = (e: FocusEvent) => { const t = find(e); if (t?.matches(':focus-visible')) { const b = t.getBoundingClientRect(); show(t, b.left + b.width / 2, b.bottom - 10); } };
+    document.addEventListener('pointermove', move); document.addEventListener('focusin', focus); document.addEventListener('focusout', hide);
+    return () => { document.removeEventListener('pointermove', move); document.removeEventListener('focusin', focus); document.removeEventListener('focusout', hide); };
+  }, []);
+  return <div id="tip" role="tooltip" ref={ref} />;
+}
+export function Toast() { const t = useToast(); return <div id="toast" role="status" className={t.on ? 'on' : ''}>{t.text}</div>; }
