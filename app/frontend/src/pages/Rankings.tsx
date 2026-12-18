@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { METRICS, num, POS, POS_KEYS, PROCESSES, type Pos, type Row } from '../engine/index.ts';
-import { Bar, ClubSelect, Evi, Range, Seg, Who } from '../components/ui.tsx';
+import { Bar, ClubSelect, Evi, Range, Seg, SegNav, Who } from '../components/ui.tsx';
 import { inCompare, toggleCompare } from '../model/compare.ts';
 import { fmt, lc, mval, ord, pc } from '../model/format.ts';
 import { DIM, evidence, LENS, matchesQuery, topShare } from '../model/players.ts';
@@ -9,12 +9,13 @@ import { Fewer } from './Home.tsx';
 
 const LENSES = (Object.keys(LENS) as LensId[]).map(id => [id, LENS[id].n] as [LensId, string]);
 const COLUMNS: ('cpis' | 'ips' | 'tcs' | 'ris')[] = ['cpis', 'ips', 'tcs', 'ris'];
+const SORTS = [['cpis', 'Impact'], ['ips', 'IPS'], ['tcs', 'TCS'], ['ris', 'RIS'], ['delta', 'Places gained'], ['min', 'Minutes'], ['trad', 'Conventional'], ['ev', 'Evidence'], ['name', 'Player name']];
 const setRk = (o: Partial<typeof S.rk>) => update(() => Object.assign(S.rk, o));
 
 export function Rankings({ pos }: { pos: Pos }) {
   const k = S.rk, metric = k.metric && k.metric in POS[pos].ips ? k.metric : '';
   return <><h1>Player impact rankings</h1><p className="lede">{POS[pos].why}</p>
-    <div style={{ margin: '22px 0 16px' }}><nav className="seg" aria-label="Position">{POS_KEYS.map(p => <Link key={p} to={`/rankings/${p}`} aria-current={p === pos ? 'page' : undefined}>{POS[p].name}</Link>)}</nav></div>
+    <div style={{ margin: '22px 0 16px' }}><SegNav label="Position">{POS_KEYS.map(p => <Link key={p} to={`/rankings/${p}`} aria-current={p === pos ? 'page' : undefined}>{POS[p].name}</Link>)}</SegNav></div>
     <div className="panel"><div className="filters">
       <div className="fl">Rank by<Seg items={LENSES} value={k.lens} onPick={id => setRk({ lens: id, sort: id, dir: -1 })} label="Rank by" /></div>
       <label htmlFor="rkq">Player<input id="rkq" type="search" value={k.q} onChange={e => setRk({ q: e.target.value })} placeholder="Name" style={{ width: 130 }} /></label>
@@ -26,6 +27,9 @@ export function Rankings({ pos }: { pos: Pos }) {
       {metric ? <label htmlFor="rkp" style={{ width: 150 }}><span>Metric percentile <b className="num">{k.mpct}+</b></span><Range id="rkp" min={0} max={90} step={10} value={k.mpct} onValue={mpct => setRk({ mpct })} /></label> : null}
       <label htmlFor="rks">Model<select id="rks" value={S.preset ?? ''} onChange={e => { const v = e.target.value as PresetId | ''; if (v) update(() => setPreset(v)); }}>
         {(Object.keys(PRESETS) as PresetId[]).map(id => <option key={id} value={id}>{PRESETS[id].name}</option>)}{S.preset ? null : <option value="">Custom</option>}</select></label>
+      <div className="fl narrow"><label htmlFor="rko">Sort by</label><span className="row" style={{ gap: 8 }}><select id="rko" value={k.sort} onChange={e => setRk({ sort: e.target.value, dir: e.target.value === 'name' ? 1 : -1 })}>
+        {SORTS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}{metric ? <option value="metric">{METRICS[metric].label}</option> : null}</select>
+        <button className="ic" aria-label={k.dir < 0 ? 'Highest first. Switch to lowest first' : 'Lowest first. Switch to highest first'} onClick={() => setRk({ dir: -k.dir })}>{k.dir < 0 ? '↓' : '↑'}</button></span></div>
     </div><div style={{ marginTop: 16 }}><RankTable pos={pos} metric={metric} /></div></div></>;
 }
 
@@ -45,16 +49,16 @@ function RankTable({ pos, metric: mx }: { pos: Pos; metric: string }) {
   const risers = all.filter(r => (r.gain ?? 0) >= 4 && r.rank! <= 10).sort((a, b) => b.gain! - a.gain!).slice(0, 2);
   return <>
     {risers.length ? <p className="small muted" style={{ marginBottom: 12 }}>Underrated by headline numbers: {risers.map((r, i) => { const s = topShare(r); return <span key={r.id}>{i ? '; ' : ''}<Link to={`/player/${r.id}`} style={{ color: 'var(--ink)', fontWeight: 600 }}>{r.p.name}</Link> ({ord(r.rankTrad)} → {ord(r.rank)}{s ? `, delivers ${pc(s.v)} of the club’s ${PROCESSES[s.k].d}` : ''})</span>; })}.</p> : null}
-    <div className="tw"><table><thead><tr><th className="n">Rank</th><Th {...th} id="name" t="Player" c="" /><Th {...th} id="cpis" t="Impact" tip="Contextual Player Impact Score" /><Th {...th} id="ips" t="IPS" tip="Individual Performance Score" /><Th {...th} id="tcs" t="TCS" tip="Team Contribution Score" /><Th {...th} id="ris" t="RIS" tip="Team-Relative Impact Score" />
+    <div className="tw"><table className="cards rk"><thead><tr><th className="n">Rank</th><Th {...th} id="name" t="Player" c="" /><Th {...th} id="cpis" t="Impact" tip="Contextual Player Impact Score" /><Th {...th} id="ips" t="IPS" tip="Individual Performance Score" /><Th {...th} id="tcs" t="TCS" tip="Team Contribution Score" /><Th {...th} id="ris" t="RIS" tip="Team-Relative Impact Score" />
       <Th {...th} id="delta" t="vs conventional" tip="Places gained or lost against the conventional-statistics ranking" /><Th {...th} id="min" t="Minutes" /><Th {...th} id="trad" t="Conventional" />{mx ? <Th {...th} id="metric" t={METRICS[mx].label} /> : null}<Th {...th} id="ev" t="Evidence" c="" /><th className="n an">80% range</th><th className="n an">P(#1)</th><th><span className="sr">Compare</span></th></tr></thead><tbody>
       {rows.map(r => {
         const d = delta(r), iv = interval(r), f = freq?.by[r.id], m = mx ? r.metrics[mx] : null, added = inCompare(r.id);
-        return <tr key={r.id} className="hov"><td className="n" style={{ font: '600 18px var(--disp)' }}>{r[lens] ?? '–'}</td><td><Who r={r} /></td>
-          {COLUMNS.map(x => <td key={x} className={`n ${k.lens === x ? 'on' : ''}`}><div style={{ display: 'grid', gridTemplateColumns: '1fr 26px', gap: 8, alignItems: 'center', minWidth: 84 }}><Bar v={r[x]} c={x === 'cpis' ? 'var(--accent)' : DIM[x].c} /><span>{fmt(r[x])}</span></div></td>)}
-          <td className="n">{k.lens === 'trad' || !d ? <span className="dim">–</span> : <span className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'} {Math.abs(d)}</span>}</td><td className="n">{fmt(r.p.minutes)}</td><td className={`n ${k.lens === 'trad' ? 'on' : ''}`}>{fmt(r.trad)}</td>
-          {m ? <td className="n">{mval(mx, m.v)}<br /><small className="muted">{num(m.adj) ? `PAdj ${mval(mx, m.adj)}, ` : ''}{num(m.pct) ? `${ord(Math.round(m.pct))} pct` : ''}</small></td> : null}
-          <td><Evi r={r} /></td><td className="n an">{iv ? `${fmt(iv.lo)}–${fmt(iv.hi)}` : 'n/a'}</td><td className="n an">{f ? `${fmt(f.top1)}%` : 'n/a'}</td>
-          <td><button className="ic" aria-pressed={added} aria-label={`${added ? 'Remove from' : 'Add to'} comparison: ${r.p.name}`} onClick={() => toggleCompare(r.id)}>{added ? 'Added' : 'Compare'}</button></td></tr>;
+        return <tr key={r.id} className="hov"><td className="n c2" style={{ font: '600 18px var(--disp)' }}>{r[lens] ?? '–'}</td><td className="c10"><Who r={r} /></td>
+          {COLUMNS.map(x => <td key={x} data-l={x === 'cpis' ? 'Impact' : DIM[x].s} className={`n c3 ${k.lens === x ? 'on' : ''}`}><div className="sv"><Bar v={r[x]} c={x === 'cpis' ? 'var(--accent)' : DIM[x].c} /><span>{fmt(r[x])}</span></div></td>)}
+          <td className="n c4" data-l="Rank Gain">{k.lens === 'trad' || !d ? <span className="dim">–</span> : <span className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'} {Math.abs(d)}</span>}</td><td className="n c4" data-l="Minutes">{fmt(r.p.minutes)}</td><td data-l="Conventional" className={`n c4 ${k.lens === 'trad' ? 'on' : ''}`}>{fmt(r.trad)}</td>
+          {m ? <td className="n c12" data-l={METRICS[mx].label}>{mval(mx, m.v)}<br /><small className="muted">{num(m.adj) ? `PAdj ${mval(mx, m.adj)}, ` : ''}{num(m.pct) ? `${ord(Math.round(m.pct))} pct` : ''}</small></td> : null}
+          <td className="c7"><Evi r={r} /></td><td className="n an c6" data-l="80% range">{iv ? `${fmt(iv.lo)}–${fmt(iv.hi)}` : 'n/a'}</td><td className="n an c6" data-l="P(#1)">{f ? `${fmt(f.top1)}%` : 'n/a'}</td>
+          <td className="c5"><button className="ic" aria-pressed={added} aria-label={`${added ? 'Remove from' : 'Add to'} comparison: ${r.p.name}`} onClick={() => toggleCompare(r.id)}>{added ? 'Added' : 'Compare'}</button></td></tr>;
       })}
       {rows.length ? null : <tr><td colSpan={14} style={{ padding: '26px 10px' }} className="muted">No {POS[pos].one} matches these filters. <button className="link" onClick={() => setRk({ club: '', q: '', min: 0, evidence: '', metric: '', mpct: 0 })}>Clear filters</button></td></tr>}</tbody></table></div>
     {total > 10 ? <div className="row w" style={{ marginTop: 14 }}><button className="btn" aria-expanded={k.all} onClick={() => setRk({ all: !k.all })}>{k.all ? 'Show the top ten only' : `View all ${total} players`}</button></div>

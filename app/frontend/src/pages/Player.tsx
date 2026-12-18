@@ -5,6 +5,7 @@ import { Panel, RangeBar, Rosette } from '../components/charts.tsx';
 import { Avatar, Bar, CheckList, Crest, css, Evi, EvList, Legend, LimList, Mb, Un, WhyClass } from '../components/ui.tsx';
 import { anatomyItems } from '../model/anatomy.ts';
 import { moduleOn } from '../model/checks.ts';
+import { useWidth } from '../components/screen.ts';
 import { classify, clsDef } from '../model/classify.ts';
 import { inCompare, toggleCompare } from '../model/compare.ts';
 import { explain } from '../model/explain.ts';
@@ -100,13 +101,14 @@ function GapPanel({ r }: { r: Row }) {
 }
 
 function TeamLink({ r }: { r: Row }) {
+  const [ref, W] = useWidth(520);
   const ms = rowsOf(r).filter(m => m[1] >= 30).flatMap(m => { const y = teamXgd(r, m[0]); return num(y) ? [{ m, x: m[2], y }] : []; });
   if (ms.length < 8) return <Panel title="Individual level and team performance"><Un>Needs at least eight matches with player-match and team-match records.</Un></Panel>;
-  const rho = spearman(ms.map(d => d.x), ms.map(d => d.y)) ?? 0, W = 520, H = 270, b = Math.max(1.5, ...ms.map(d => Math.abs(d.y))), x = (v: number) => 44 + (W - 56) * v / 100, y = (v: number) => 14 + (H - 54) * (b - v) / (2 * b);
+  const rho = spearman(ms.map(d => d.x), ms.map(d => d.y)) ?? 0, H = 270, b = Math.max(1.5, ...ms.map(d => Math.abs(d.y))), x = (v: number) => 44 + (W - 56) * v / 100, y = (v: number) => 14 + (H - 54) * (b - v) / (2 * b);
   const reading = Math.abs(rho) < .2 ? 'little visible link' : rho >= .5 ? 'a clear positive link' : rho > 0 ? 'a modest positive link' : 'the two tend to move in opposite directions';
   return <Panel title={`When ${sur(r.p)} plays well, does the team?`} sub="Each dot is a match: the player’s own index against the team’s xG Difference (xG − xGA)"
     note={`Rank correlation ${sgn(rho, 2)} over ${ms.length} matches: ${reading}. Good teams also make players look good, so this is a relationship, not a cause.`}>
-    <svg className="ch" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Player match index against team xG difference">
+    <svg className="ch" viewBox={`0 0 ${W} ${H}`} ref={ref} role="img" aria-label="Player match index against team xG difference">
       {[-1, 0, 1].map(s => s * Math.floor(b)).map(v => <g key={v}><line className={v ? 'gl' : 'ref'} x1={x(0)} x2={x(100)} y1={y(v)} y2={y(v)} /><text x="38" y={y(v) + 4} textAnchor="end">{v ? sgn(v) : 0}</text></g>)}
       {[0, 50, 100].map(v => <text key={v} x={x(v)} y={H - 22} textAnchor="middle">{v}</text>)}
       {ms.map(d => <circle key={d.m[0]} cx={x(d.x)} cy={y(d.y)} r="6" fill="var(--ips)" fillOpacity=".85" stroke="var(--panel)" strokeWidth="2" data-tip={`${matchLabel(r, d.m[0])}\nPlayer index ${d.x} · team xG difference ${sgn(d.y, 2)}`} />)}
@@ -114,15 +116,16 @@ function TeamLink({ r }: { r: Row }) {
 }
 
 function Trend({ r }: { r: Row }) {
+  const [ref, W] = useWidth(520);
   const ms = view().matches, a = rowsOf(r).filter(m => ms[m[0]]);
   if (!a.length) return <Panel title="Season form"><Un>Needs player-match records.</Un></Panel>;
-  const W = 520, H = 240, last = Math.max(...ms.map(m => m.md)), bw = (W - 50) / last, x = (v: number) => 40 + bw * (v - 1), y = (v: number) => 12 + (H - 50) * (100 - v) / 100;
+  const H = 240, last = Math.max(...ms.map(m => m.md)), bw = (W - 50) / last, x = (v: number) => 40 + bw * (v - 1), y = (v: number) => 12 + (H - 50) * (100 - v) / 100;
   const roll = a.flatMap((m, i) => i < 3 ? [] : [[x(ms[m[0]].md) + bw / 2, y(mean(a.slice(Math.max(0, i - 4), i + 1).map(q => q[2])))].map(v => v.toFixed(1)).join()]);
   const ticks = [1, 6, 12, 18, 24, 30].filter(v => v < last - 2).concat(last);
   return <Panel title="Season form" sub="Match index by round. Empty slots are rounds the player missed or the club did not play.">
-    <svg className="ch" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Match index by round">
+    <svg className="ch" viewBox={`0 0 ${W} ${H}`} ref={ref} role="img" aria-label="Match index by round">
       {[0, 50, 100].map(v => <g key={v}><line className={v === 50 ? 'ref' : 'gl'} x1="40" x2={W - 8} y1={y(v)} y2={y(v)} /><text x="33" y={y(v) + 4} textAnchor="end">{v}</text></g>)}
-      {a.map(m => <rect key={m[0]} x={x(ms[m[0]].md) + 1.5} y={y(m[2])} width={Math.max(2, bw - 3)} height={Math.max(2, y(0) - y(m[2]))} rx="3" fill="var(--ips)" fillOpacity={m[1] >= 45 ? .55 : .25} data-tip={`${matchLabel(r, m[0])}\nIndex ${m[2]} · ${m[1]} min${m[3] ? ` · ${plural(m[3], 'goal')}` : ''}${m[4] ? ` · ${plural(m[4], 'assist')}` : ''}`} />)}
+      {a.map(m => <rect key={m[0]} x={x(ms[m[0]].md) + 1.5} y={y(m[2])} width={Math.max(2, bw - (bw < 12 ? 2 : 3))} height={Math.max(2, y(0) - y(m[2]))} rx="3" fill="var(--ips)" fillOpacity={m[1] >= 45 ? .55 : .25} data-tip={`${matchLabel(r, m[0])}\nIndex ${m[2]} · ${m[1]} min${m[3] ? ` · ${plural(m[3], 'goal')}` : ''}${m[4] ? ` · ${plural(m[4], 'assist')}` : ''}`} />)}
       <polyline points={roll.join(' ')} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
       {ticks.map(v => <text key={v} x={x(v) + bw / 2} y={H - 18} textAnchor="middle">{v}</text>)}<text x={W / 2} y={H - 2} textAnchor="middle">Round</text></svg>
     <Legend items={[['var(--ips)', 'Match index (pale: under 45 minutes)'], ['var(--accent)', 'Average of last five']]} /></Panel>;

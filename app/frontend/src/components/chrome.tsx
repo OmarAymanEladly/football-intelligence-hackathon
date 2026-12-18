@@ -7,6 +7,7 @@ import { fmt } from '../model/format.ts';
 import { matchesQuery } from '../model/players.ts';
 import { BRAND, cur, DATA, FEATURES, isCustom, isDemo, normW, resamplingOutdated, resetModel, S, savePrefs, tier, update } from '../model/store.ts';
 import { toast, useToast } from '../model/toast.ts';
+import { useStrip } from './screen.ts';
 import { Avatar, Crest } from './ui.tsx';
 
 const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/DM', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], null, ['lab', 'Model lab'], ['method', 'Method'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
@@ -52,11 +53,11 @@ const Logo = () => <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="
   <g fill="#EAF6EE"><circle cx="8.5" cy="10.5" r="2.5" /><circle cx="32" cy="12" r="2.5" /><circle cx="12" cy="31.5" r="2.5" /><circle cx="31" cy="30" r="2.5" /></g><circle cx="20" cy="20" r="4.4" fill="#D4FF3A" /></svg>;
 
 export function Header() {
-  const at = useLocation().pathname.slice(1).split('/')[0];
+  const strip = useStrip<HTMLElement>(), at = useLocation().pathname.slice(1).split('/')[0];
   const isHere = (to: string) => to.split('/')[0] === at || (at === 'player' && to.startsWith('rank'));
   return <header className="top"><div className="wrap">
     <Link className="brand" to="/" aria-label={`${BRAND} home`}><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></Link>
-    <nav className="main" id="nav" aria-label="Main">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined}>{n[1]}</Link> : <span key={i} className="gap" />)}</nav>
+    <nav className="main strip" ref={strip} id="nav" aria-label="Main">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined}>{n[1]}</Link> : <span key={i} className="gap" />)}</nav>
     <div className="tools"><Search />
       <button className="ic" id="an" aria-pressed={S.analyst} onClick={() => { update(() => { S.analyst = !S.analyst; S.method = S.analyst ? 'tech' : 'simple'; savePrefs(); }); toast(S.analyst ? 'Analyst mode on: technical detail shown' : 'Analyst mode off'); }}>Analyst<span className="lbl"> mode</span></button>
       <button className="ic" id="th" aria-label="Switch colour theme" onClick={() => update(() => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; savePrefs(); })}>{S.theme === 'dark' ? 'Light' : 'Dark'}</button>
@@ -77,10 +78,11 @@ export function Tooltip() {
       tip.textContent = t.dataset.tip ?? ''; const b = tip.getBoundingClientRect();
       tip.style.left = clamp(x + 14, 8, innerWidth - b.width - 8) + 'px'; tip.style.top = (y + 18 + b.height > innerHeight ? y - b.height - 12 : y + 18) + 'px'; tip.style.opacity = '1';
     };
-    const move = (e: PointerEvent) => { const t = find(e); if (t) show(t, e.clientX, e.clientY); else hide(); };
+    const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const t = find(e); if (t) show(t, e.clientX, e.clientY); else hide(); };
+    const tap = (e: PointerEvent) => { if (e.pointerType !== 'touch') return; const t = find(e); if (t && !t.closest('a,button,[role=link]')) show(t, e.clientX, e.clientY); else hide(); };
     const focus = (e: FocusEvent) => { const t = find(e); if (t?.matches(':focus-visible')) { const b = t.getBoundingClientRect(); show(t, b.left + b.width / 2, b.bottom - 10); } };
-    document.addEventListener('pointermove', move); document.addEventListener('focusin', focus); document.addEventListener('focusout', hide);
-    return () => { document.removeEventListener('pointermove', move); document.removeEventListener('focusin', focus); document.removeEventListener('focusout', hide); };
+    document.addEventListener('pointerup', tap); addEventListener('scroll', hide, { passive: true }); document.addEventListener('pointermove', move); document.addEventListener('focusin', focus); document.addEventListener('focusout', hide);
+    return () => { document.removeEventListener('pointerup', tap); removeEventListener('scroll', hide); document.removeEventListener('pointermove', move); document.removeEventListener('focusin', focus); document.removeEventListener('focusout', hide); };
   }, []);
   return <div id="tip" role="tooltip" ref={ref} />;
 }

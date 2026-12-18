@@ -2,11 +2,13 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { MAP_PROCESSES, mean, num, POS, POS_KEYS, PROCESSES, type Maybe, type Row, type Team } from '../engine/index.ts';
 import { Panel } from '../components/charts.tsx';
+import { useStrip, useWidth } from '../components/screen.ts';
 import { Avatar, Bar, Crest, Legend, Mb, Seg, Un } from '../components/ui.tsx';
 import { fmt, ord, pc, sgn } from '../model/format.ts';
 import { sur } from '../model/players.ts';
 import { cached, cur, DATA, isDemo, S, stateKey, teamOf, tier, update, view } from '../model/store.ts';
 
+const SHORT: Record<string, string> = { finishing: 'Finish', creation: 'Create', progression: 'Progress', winning: 'Win ball', protection: 'Protect', shotstopping: 'Save' };
 const OUTFIELD = MAP_PROCESSES.slice(0, 5);
 interface Dependency { idx: number | null; tops: { r: Row; k: string; v: number }[] }
 /** Average of the largest single-player share over the five outfield processes. */
@@ -17,12 +19,13 @@ const dependency = (id: string): Dependency => cached('dep' + stateKey() + id, (
 });
 
 export function Clubs({ id }: { id?: string }) {
+  const strip = useStrip<HTMLElement>();
   const t = (id && teamOf(id)) || DATA.teams[0], N = DATA.teams.length;
   const rows = Object.values(cur().byId).filter(r => r.p.teamId === t.id && r.p.minutes >= 270).sort((a, b) => POS_KEYS.indexOf(a.pos) - POS_KEYS.indexOf(b.pos) || b.p.minutes - a.p.minutes);
   const el = rows.filter(r => r.eligible && num(r.cpis)).sort((a, b) => b.cpis! - a.cpis!), dep = dependency(t.id), depRank = 1 + DATA.teams.filter(x => (dependency(x.id).idx ?? -1) > (dep.idx ?? -1)).length;
   const byGap = el.filter(r => r.gap != null).sort((a, b) => b.gap! - a.gap!);
   return <><h1>Club intelligence</h1><p className="lede">Who does each club’s work, and where would it feel an absence?</p>
-    <nav className="clubs" style={{ margin: '22px 0' }} aria-label="Clubs">{DATA.teams.map(x => <Link key={x.id} to={`/clubs/${x.id}`} aria-current={x === t ? 'page' : undefined}><Crest t={x} size={24} />{x.name}</Link>)}</nav>
+    <nav className="clubs strip" ref={strip} style={{ margin: '22px 0' }} aria-label="Clubs">{DATA.teams.map(x => <Link key={x.id} to={`/clubs/${x.id}`} aria-current={x === t ? 'page' : undefined}><Crest t={x} size={24} />{x.name}</Link>)}</nav>
     <div className="panel row w" style={{ gap: '20px 40px' }}><div className="row" style={{ gap: 16 }}><Crest t={t} size={64} /><div><h2 style={{ fontSize: 32 }}>{t.name}</h2><p className="muted small"><Finish t={t} />{num(t.points) ? `${isDemo() ? 'Simulated record used in this demo: ' : ''}${t.points} points, ${t.w} won, ${t.d} drawn, ${t.l} lost` : ''}</p></div></div>
       <div className="kp" style={{ marginLeft: 'auto' }}><div><b>{pc(dep.idx)}</b><span>average share held by the busiest player in each process ({ord(depRank)} highest of {N})</span></div><div><b>{el.filter(r => r.rank! <= 3).length}</b><span>in their role’s top three</span></div></div></div>
     <DependencyMap rows={rows} />
@@ -41,10 +44,10 @@ function Finish({ t }: { t: Team }) {
 function DependencyMap({ rows }: { rows: Row[] }) {
   const mx = Math.max(.01, ...rows.flatMap(r => OUTFIELD.map(k => r.shares[k].v || 0)));
   return <section className="panel" style={{ marginTop: 20 }}><h3>Team dependency map</h3><p>Each cell is one player’s share of the club’s season total. A stronger colour means more of that job runs through them.</p>
-    <div className="tw body"><table className="hm"><thead><tr><th>Player</th>{MAP_PROCESSES.map(k => <th key={k} style={{ textAlign: 'center' }} data-tip={`Share of ${PROCESSES[k].d}`}>{PROCESSES[k].label}</th>)}<th className="n">Impact</th></tr></thead><tbody>
-      {rows.map(r => <tr key={r.id}><td style={{ textAlign: 'left', minWidth: 200 }}><Link className="who" to={`/player/${r.id}`}><Avatar r={r} size={30} nobadge /><span className="tag" style={{ width: 36, justifyContent: 'center' }}>{r.pos}</span><span><b style={{ fontWeight: 500 }}>{r.p.name}</b></span></Link></td>
+    <div className="tw body"><table className="hm"><thead><tr><th className="hp">Player</th>{MAP_PROCESSES.map(k => <th key={k} style={{ textAlign: 'center' }} data-tip={`Share of ${PROCESSES[k].d}`}><span className="l">{PROCESSES[k].label}</span><span className="s" aria-label={PROCESSES[k].label}>{SHORT[k]}</span></th>)}<th className="n">Impact</th></tr></thead><tbody>
+      {rows.map(r => <tr key={r.id}><td className="hp"><Link className="who" to={`/player/${r.id}`}><Avatar r={r} size={30} nobadge /><span className="tag" style={{ width: 36, justifyContent: 'center' }}>{r.pos}</span><span><b style={{ fontWeight: 500 }}>{r.p.name}</b></span></Link></td>
         {MAP_PROCESSES.map(k => { const v = r.shares[k].v, a = num(v) ? Math.min(1, v / (k === 'shotstopping' ? 1 : mx)) : 0; return <td key={k}><div className="c" style={{ background: `rgba(var(--heat),${(.04 + .82 * a).toFixed(2)})` }} data-tip={`${r.p.name}\n${PROCESSES[k].label}: ${num(v) ? pc(v) : 'not in the dataset'}`}>{num(v) && v >= .005 ? pc(v) : <span className="dim">–</span>}</div></td>; })}
-        <td className="n">{r.eligible ? fmt(r.cpis) : <span className="dim" data-tip="Below the playing-time threshold">–</span>}</td></tr>)}</tbody></table></div><p className="note">Players with 270+ minutes. Shares reflect minutes as well as activity. A dash means under 0.5% or no data.</p></section>;
+        <td className="n" data-l="Impact">{r.eligible ? fmt(r.cpis) : <span className="dim" data-tip="Below the playing-time threshold">–</span>}</td></tr>)}</tbody></table></div><p className="note">Players with 270+ minutes. Shares reflect minutes as well as activity. A dash means under 0.5% or no data.</p></section>;
 }
 
 function WithWithout({ el }: { el: Row[] }) {
@@ -55,12 +58,13 @@ function WithWithout({ el }: { el: Row[] }) {
 }
 
 function Form({ t }: { t: Team }) {
+  const [ref, W] = useWidth(520);
   const ms = view().matches.filter(m => m.home === t.id || m.away === t.id).map(m => ({ m, v: m.home === t.id ? m.hxg - m.axg : m.axg - m.hxg }));
   if (!ms.length) return <Panel title="Season trend"><Un>Needs team-match records.</Un></Panel>;
-  const W = 520, H = 230, b = Math.max(1.5, ...ms.map(d => Math.abs(d.v))), bw = (W - 48) / ms.length, y = (v: number) => 12 + (H - 46) * (b - v) / (2 * b);
-  return <Panel title="Season trend" sub="xG Difference (xG − xGA) in each match. Below the line means the opponent had the better chances."><svg className="ch" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="xG difference by match">
+  const H = 230, b = Math.max(1.5, ...ms.map(d => Math.abs(d.v))), bw = (W - 48) / ms.length, y = (v: number) => 12 + (H - 46) * (b - v) / (2 * b);
+  return <Panel title="Season trend" sub="xG Difference (xG − xGA) in each match. Below the line means the opponent had the better chances."><svg className="ch" viewBox={`0 0 ${W} ${H}`} ref={ref} role="img" aria-label="xG difference by match">
     {[-1, 0, 1].map(k => k * Math.floor(b)).map(v => <g key={v}><line className="gl" x1="40" x2={W} y1={y(v)} y2={y(v)} /><text x="33" y={y(v) + 4} textAnchor="end">{v ? sgn(v) : 0}</text></g>)}
-    {ms.map((d, i) => { const h = d.m.home === t.id, o = teamOf(h ? d.m.away : d.m.home); return <rect key={d.m.id} x={42 + i * bw} width={bw - 3} y={Math.min(y(0), y(d.v))} height={Math.max(2, Math.abs(y(d.v) - y(0)))} rx="3" fill={d.v >= 0 ? 'var(--ips)' : 'var(--ris)'} data-tip={`${isDemo() ? 'Simulated round' : 'Round'} ${d.m.md} ${h ? 'v' : 'at'} ${o?.name}, ${h ? d.m.hg : d.m.ag}–${h ? d.m.ag : d.m.hg}\nxG difference ${sgn(d.v, 2)}`} />; })}</svg>
+    {ms.map((d, i) => { const h = d.m.home === t.id, o = teamOf(h ? d.m.away : d.m.home); return <rect key={d.m.id} x={42 + i * bw} width={bw - (bw < 12 ? 2 : 3)} y={Math.min(y(0), y(d.v))} height={Math.max(2, Math.abs(y(d.v) - y(0)))} rx="3" fill={d.v >= 0 ? 'var(--ips)' : 'var(--ris)'} data-tip={`${isDemo() ? 'Simulated round' : 'Round'} ${d.m.md} ${h ? 'v' : 'at'} ${o?.name}, ${h ? d.m.hg : d.m.ag}–${h ? d.m.ag : d.m.hg}\nxG difference ${sgn(d.v, 2)}`} />; })}</svg>
     <Legend items={[['var(--ips)', 'Better of the chances'], ['var(--ris)', 'Worse of the chances']]} /></Panel>;
 }
 
@@ -71,7 +75,7 @@ function Traits({ t }: { t: Team }) {
     { l: 'Expected goals created (xG) per match', f: per('xgFor'), show: v => fmt(v, 2) }, { l: 'Expected goals conceded (xGA) per match', f: per('xgAgainst'), low: true, show: v => fmt(v, 2) }, { l: 'xG Difference (xG − xGA) per match', f: diff, show: v => sgn(v, 2) },
     { l: 'Goals per match', f: per('gf'), show: v => fmt(v, 2) }, { l: 'Goals conceded per match', f: per('ga'), low: true, show: v => fmt(v, 2) }, { l: 'Possession', f: x => x.possession, show: v => `${fmt(v)}%` }];
   const rows = traits.flatMap(({ l, f, low, show }) => { const v = f(t), all = DATA.teams.map(f).filter(num); return num(v) ? [{ l, v: show(v), k: 1 + all.filter(x => low ? x < v : x > v).length, n: all.length }] : []; });
-  return <Panel title="Strengths and weaknesses" sub={`Rank among ${DATA.teams.length} clubs, best first`}>{rows.length ? rows.map(x => <Mb key={x.l} style={{ gridTemplateColumns: '200px 1fr 92px' }} label={x.l} r={x.v} sub={ord(x.k)}><Bar v={100 * (x.n - x.k + 1) / x.n} c="var(--p0)" /></Mb>) : <Un>Team performance fields are not in this dataset.</Un>}</Panel>;
+  return <Panel title="Strengths and weaknesses" sub={`Rank among ${DATA.teams.length} clubs, best first`}>{rows.length ? rows.map(x => <Mb key={x.l} wide label={x.l} r={x.v} sub={ord(x.k)}><Bar v={100 * (x.n - x.k + 1) / x.n} c="var(--p0)" /></Mb>) : <Un>Team performance fields are not in this dataset.</Un>}</Panel>;
 }
 
 function Questions({ rows, el, byGap, dep, depRank }: { rows: Row[]; el: Row[]; byGap: Row[]; dep: Dependency; depRank: number }) {
