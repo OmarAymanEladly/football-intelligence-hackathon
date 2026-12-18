@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent as KeyEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { clamp, num, POS, POS_KEYS, type Maybe, type Pos, type Row, type Team } from '../engine/index.ts';
@@ -63,10 +63,10 @@ export const LimList = ({ items }: { items: string[] }) =>
 /** A panel over the page: a sheet from the bottom on phones, a centred box on larger screens. */
 export function Modal({ title, close, children, foot }: { title: string; close: () => void; children: ReactNode; foot?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), id = useId();
-  useDialog(box, close, '.mbody :is(button,input,select)');
+  useDialog(box, close, '.mhd h2');
   return createPortal(<div className="modal"><div className="scrim" onClick={close} />
     <div className="sheet" ref={box} role="dialog" aria-modal="true" aria-labelledby={id}>
-      <div className="mhd"><h2 id={id}>{title}</h2><button className="ic" aria-label="Close" onClick={close}>✕</button></div>
+      <div className="mhd"><h2 id={id} tabIndex={-1}>{title}</h2><button className="ic" aria-label="Close" onClick={close}>✕</button></div>
       <div className="mbody">{children}</div>{foot ? <div className="mft">{foot}</div> : null}</div></div>, document.body);
 }
 
@@ -103,3 +103,39 @@ export const Slider = ({ id, label, out, ...rest }: RangeProps & { id: string; l
 /** One measure: label, bar, value. Phones put the bar on its own line unless `tight`; `wide` leaves room for long labels. */
 export const Mb = ({ label, children, r, sub, tip, style, tight, wide }: { label: ReactNode; children: ReactNode; r: ReactNode; sub?: ReactNode; tip?: string; style?: CSSProperties; tight?: boolean; wide?: boolean }) =>
   <div className={`mb ${tight ? 'tight' : ''} ${wide ? 'wide' : ''}`} data-tip={tip} style={style}><span>{label}</span>{children}<span className="r">{r}{sub != null && sub !== '' ? <small>{sub}</small> : null}</span></div>;
+
+/** A player drop-down that shows each player's photo, rank and club crest, with a search box. */
+export function PlayerPick({ label, value, options, disabled, onPick, placeholder = 'Choose a player' }: { label: string; value: Row | null; options: Row[]; disabled?: (r: Row) => boolean; onPick: (id: string) => void; placeholder?: string }) {
+  const [open, setOpen] = useState(false), [q, setQ] = useState(''), [at, setAt] = useState(0), id = useId();
+  const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null), search = useRef<HTMLInputElement>(null);
+  const norm = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const shown = options.filter(r => !q || norm(`${r.p.name} ${r.t.name}`).includes(norm(q))), ok = (r?: Row) => !!r && !disabled?.(r);
+  const close = (refocus = true) => { setOpen(false); setQ(''); if (refocus) btn.current?.focus(); };
+  const pick = (r?: Row) => { if (!ok(r)) return; onPick(r!.id); close(); };
+  useEffect(() => {
+    if (!open) return;
+    setAt(Math.max(0, options.findIndex(r => r === value)));
+    // a touch screen opens its keyboard when the search box takes focus, so there the list takes focus instead
+    (matchMedia('(pointer: fine)').matches ? search.current : list.current)?.focus();
+    const away = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) close(false); };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+  useEffect(() => { list.current?.querySelector<HTMLElement>(`[data-i="${at}"]`)?.scrollIntoView({ block: 'nearest' }); }, [at, open]);
+  const key = (e: KeyEvent) => {
+    const step = (d: number) => { let i = at; do i += d; while (i >= 0 && i < shown.length && !ok(shown[i])); if (i >= 0 && i < shown.length) setAt(i); };
+    if (e.key === 'ArrowDown') { e.preventDefault(); step(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(shown[at]); } else if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') close(false);
+  };
+  return <div className="pp" ref={wrap}>
+    <button ref={btn} type="button" className="pp-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={value ? `${label}: ${value.p.name}` : label} onClick={() => open ? close() : setOpen(true)}>
+      {value ? <><Avatar r={value} size={30} nobadge /><span className="pp-txt"><b>{value.p.name}</b><small>{value.t.name}</small></span><Crest t={value.t} size={22} /></> : <span className="pp-txt"><b className="muted">{placeholder}</b></span>}
+      <svg className="pp-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></button>
+    {open ? <div className="pp-pop" onKeyDown={key}>
+      <input ref={search} type="search" className="pp-q" placeholder="Search player or club" aria-label="Search players" aria-controls={id} value={q} onChange={e => { setQ(e.target.value); setAt(0); }} />
+      <ul ref={list} id={id} role="listbox" aria-label={label} tabIndex={-1} aria-activedescendant={shown[at] ? `${id}-${shown[at].id}` : undefined}>
+        {shown.length ? shown.map((r, i) => <li key={r.id} id={`${id}-${r.id}`} data-i={i} role="option" aria-selected={r === value} aria-disabled={!ok(r) || undefined} className={i === at ? 'at' : undefined} onPointerEnter={() => ok(r) && setAt(i)} onClick={() => pick(r)}>
+          <span className="pp-rk">{r.rank ?? '–'}</span><Avatar r={r} size={34} nobadge /><span className="pp-txt"><b>{r.p.name}</b><small>{r.t.name}{r === value ? ' · selected' : !ok(r) ? ' · already in the comparison' : ''}</small></span><Crest t={r.t} size={22} /></li>) : <li className="pp-none">No player matches “{q}”</li>}
+      </ul></div> : null}
+  </div>;
+}
