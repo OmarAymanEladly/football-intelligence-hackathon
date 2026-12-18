@@ -41,7 +41,7 @@ export const S = {
   disc: { pos: '' as Pos | '', club: '', cat: '' as ClassId | '', sel: null as string | null, table: false },
   cls: { ...DEFAULT_CLS },
   labPos: 'GK' as Pos, labOpen: false,
-  clubAudience: 'coach' as 'coach' | 'director' | 'scout', histAll: false,
+  histAll: false,
   origin: 'api' as Origin, loadMsg: null as LoadMessage | null
 };
 

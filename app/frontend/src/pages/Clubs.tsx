@@ -1,12 +1,11 @@
-import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { MAP_PROCESSES, mean, num, POS, POS_KEYS, PROCESSES, type Maybe, type Row, type Team } from '../engine/index.ts';
 import { Panel } from '../components/charts.tsx';
 import { useStrip, useWidth } from '../components/screen.ts';
-import { Avatar, Bar, Crest, Legend, Mb, Seg, Un } from '../components/ui.tsx';
+import { Avatar, Bar, Crest, Legend, Mb, Un } from '../components/ui.tsx';
 import { fmt, ord, pc, sgn } from '../model/format.ts';
 import { sur } from '../model/players.ts';
-import { cached, cur, DATA, isDemo, S, stateKey, teamOf, tier, update, view } from '../model/store.ts';
+import { cached, cur, DATA, isDemo, stateKey, teamOf, tier, view } from '../model/store.ts';
 
 const SHORT: Record<string, string> = { finishing: 'Finish', creation: 'Create', progression: 'Progress', winning: 'Win ball', protection: 'Protect', shotstopping: 'Save' };
 const OUTFIELD = MAP_PROCESSES.slice(0, 5);
@@ -33,8 +32,7 @@ export function Clubs({ id }: { id?: string }) {
     <div className="grid g2" style={{ marginTop: 20 }}>
       <Panel title="Where an absence would show most" sub="Replacement gap for regular players, with their actual cover" note="Based on this squad’s recorded minutes. It is not a forecast of results without the player.">
         {byGap.length ? byGap.slice(0, 7).map(r => <Mb key={r.id} label={<Link to={`/player/${r.id}`} style={{ textDecoration: 'none' }}>{sur(r.p)}<small className="muted" style={{ display: 'block', lineHeight: 1.2 }}>{POS[r.pos].one}</small></Link>} r={sgn(r.gap)} sub={`${r.cover.length} cover`}><Bar v={Math.max(0, r.gap!) * 1.3} c="var(--ris)" /></Mb>) : <Un>No regular has a same-role team-mate to compare with.</Un>}</Panel>
-      <WithWithout el={el} /><Form t={t} /><Traits t={t} /></div>
-    <Questions rows={rows} el={el} byGap={byGap} dep={dep} depRank={depRank} /></>;
+      <WithWithout el={el} /><Form t={t} /><Traits t={t} /></div></>;
 }
 
 function Finish({ t }: { t: Team }) {
@@ -79,13 +77,3 @@ function Traits({ t }: { t: Team }) {
   return <Panel title="Strengths and weaknesses" sub={`Rank among ${DATA.teams.length} clubs, best first`}>{rows.length ? rows.map(x => <Mb key={x.l} wide label={x.l} r={x.v} sub={ord(x.k)}><Bar v={100 * (x.n - x.k + 1) / x.n} c="var(--p0)" /></Mb>) : <Un>Team performance fields are not in this dataset.</Un>}</Panel>;
 }
 
-function Questions({ rows, el, byGap, dep, depRank }: { rows: Row[]; el: Row[]; byGap: Row[]; dep: Dependency; depRank: number }) {
-  const g = byGap[0], route = [...dep.tops].sort((a, b) => b.v - a.v)[0], thin = POS_KEYS.filter(k => rows.filter(r => r.pos === k && num(r.ips) && r.ips >= 45).length < POS[k].slots + 1);
-  const text: Record<typeof S.clubAudience, ReactNode[]> = {
-    coach: [g ? <>Plan for absence first at {POS[g.pos].one}: the drop from {g.p.name} to the next option is {fmt(g.gap)} points.</> : null, route ? <>{route.r.p.name} handles {pc(route.v)} of {PROCESSES[route.k].d}. An opponent who shuts that route down removes a large part of it.</> : null],
-    director: [el.length ? <>Highest estimated impact in the squad: {el.slice(0, 3).map(r => `${r.p.name} (${fmt(r.cpis)})`).join(', ')}. Retention questions start there.</> : null, <>Dependency ranks {ord(depRank)} of {DATA.teams.length} in the league. Higher concentration means more exposure to one departure or injury.</>],
-    scout: [thin.length ? <>Roles with the least proven depth: {thin.map(k => POS[k].name.toLowerCase()).join(', ')}. Each has fewer than one starter set plus one player rated 45 or above.</> : 'Every role has at least one rated option beyond the starters.', <>Filter <Link to="/discover">Impact discovery</Link> by the thin role to find players whose value is not in the headline numbers.</>]
-  };
-  return <section className="panel" style={{ marginTop: 20 }}><div className="row w sb"><h3>Questions this raises</h3><Seg items={[['coach', 'Coach'], ['director', 'Sporting director'], ['scout', 'Scout']]} value={S.clubAudience} onPick={a => update(() => { S.clubAudience = a; })} label="Reader" /></div>
-    <div className="body stack" style={{ maxWidth: '85ch' }}>{text[S.clubAudience].filter(Boolean).map((x, i) => <p key={i}>{x}</p>)}</div></section>;
-}

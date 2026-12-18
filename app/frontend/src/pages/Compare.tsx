@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { combine, METRICS, num, POS, POS_KEYS, PROCESSES, scoredValue, WEIGHT_GRID, type Maybe, type Row } from '../engine/index.ts';
 import { COLS, Panel, Radar, RangeBar, Rosette } from '../components/charts.tsx';
-import { Avatar, Bar, Crest, css, Evi, Legend, Mb, Seg, SegNav, Un } from '../components/ui.tsx';
+import { Avatar, Bar, Crest, css, Evi, Legend, Mb, PlayerPick, Seg, SegNav, Un } from '../components/ui.tsx';
 import { explain } from '../model/explain.ts';
 import { fmt, lc, mval, ord, pc, sgn } from '../model/format.ts';
 import { DIM, DIMS, ini, lowMetric, sur, topMetrics } from '../model/players.ts';
@@ -28,7 +28,6 @@ export function Compare({ ids }: { ids: string[] }) {
   const pos = L[0].pos, keys = Object.keys(POS[pos].ips), list = L.map((r, i) => ({ r, c: COLS[i] })), pool = cohort(pos), set = (next: string[]) => void go(path(next)), chosen = L.map(r => r.id);
   const mixes = Object.fromEntries(L.map(r => [r.id, 0]));
   WEIGHT_GRID.forEach(w => { mixes[[...L].sort((a, b) => combine(b, w)! - combine(a, w)!)[0].id]++; });
-  const option = (r: Row) => `${r.rank}. ${r.p.name} (${r.t.name})`;
   const Tr = ({ label, value, show, tip, neg }: { label: string; value: (r: Row) => Maybe<number>; show: (r: Row) => ReactNode; tip?: string; neg?: boolean }) => {
     const v = L.map(value), ok = v.filter(num), b = ok.length < 2 ? null : (neg ? Math.min : Math.max)(...ok), lead = b != null && v.filter(x => x === b).length === 1 ? v.indexOf(b) : -1;
     return <tr><th data-tip={tip}>{label}</th>{L.map((r, i) => <td key={r.id} className="n" style={i === lead ? { fontWeight: 700 } : { color: 'var(--ink2)' }}>{show(r)}</td>)}</tr>;
@@ -40,10 +39,10 @@ export function Compare({ ids }: { ids: string[] }) {
   return <><h1>Comparison lab</h1><p className="lede">Put two or three players in the same role side by side. The lab shows where each one leads and what that depends on.</p>
     <div className="row w" style={{ margin: '22px 0 18px', alignItems: 'flex-end', gap: 14 }}><SegNav label="Position">{POS_KEYS.filter(k => cohort(k).length > 1).map(k => { const [a] = cohort(k), b = cohort(k).find(r => r.p.teamId !== a.p.teamId) ?? cohort(k)[1]; return <Link key={k} to={path([a.id, b.id])} aria-current={k === pos ? 'page' : undefined}>{POS[k].name}</Link>; })}</SegNav></div>
     <div className="grid" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }} id="cmpc">{list.map(({ r, c }, i) => <div key={i} className="panel stack">
-      <div className="row sb"><label className="sr" htmlFor={`cs${i}`}>Player {i + 1}</label><select id={`cs${i}`} value={r.id} style={{ flex: 1 }} onChange={e => set(chosen.map((x, j) => j === i ? e.target.value : x))}>{pool.map(x => <option key={x.id} value={x.id} disabled={x !== r && L.includes(x)}>{option(x)}</option>)}</select>
+      <div className="row sb"><PlayerPick label={`Player ${i + 1}`} value={r} options={pool} disabled={x => x !== r && L.includes(x)} onPick={v => set(chosen.map((x, j) => j === i ? v : x))} />
         {L.length > 2 ? <button className="ic" aria-label={`Remove ${r.p.name}`} onClick={() => set(chosen.filter(x => x !== r.id))}>✕</button> : null}</div>
       <div className="row" style={{ gap: 16 }}><Avatar r={r} size={84} /><div><Link to={`/player/${r.id}`} style={{ font: '600 20px/1.15 var(--disp)', textDecoration: 'none' }}>{square(c, 11)}{r.p.name}</Link><p className="small muted row" style={{ marginTop: 4, gap: 6 }}><Crest t={r.t} size={18} /> {r.t.name}</p><p style={{ marginTop: 8 }}><span className="mid">{fmt(r.cpis, 1)}</span> <span className="small muted">{ord(r.rank)} of {r.n}</span></p></div><span className="cros"><Rosette r={r} size={78} full /></span></div><RangeBar r={r} c={c} /></div>)}
-      {L.length < 3 && pool.length > 2 ? <div className="un" style={{ display: 'grid', placeContent: 'center', gap: 10, textAlign: 'center' }}><span>Add a third {POS[pos].one}</span><select aria-label="Add a third player" value="" onChange={e => { if (e.target.value) set([...chosen, e.target.value]); }}><option value="">Choose a player</option>{pool.filter(x => !L.includes(x)).map(x => <option key={x.id} value={x.id}>{option(x)}</option>)}</select></div> : null}</div>
+      {L.length < 3 && pool.length > 2 ? <div className="un" style={{ display: 'grid', placeContent: 'center', gap: 10, textAlign: 'center' }}><span>Add a third {POS[pos].one}</span><PlayerPick label="Add a third player" value={null} options={pool.filter(x => !L.includes(x))} onPick={v => set([...chosen, v])} /></div> : null}</div>
     <section className="panel" style={{ marginTop: 20 }}><h3>The trade-off</h3><div className="body stack" style={{ maxWidth: '88ch', fontSize: 16 }}><TradeOff L={L} /><p className="small muted">Across {WEIGHT_GRID.length} weight mixes: {L.map(r => `${sur(r.p)} ahead in ${mixes[r.id]}`).join(', ')}.</p></div></section>
     <div className="grid g2" style={{ marginTop: 20 }}><Panel title="Role profile" sub="Positional percentiles. The table gives the values, because radar areas can exaggerate differences."><Radar list={list} keys={keys} /><Legend items={list.map(x => [x.c, x.r.p.name])} /></Panel>
       <Panel title="Individual quality against team impact" sub="Where does each score come from?"><div className="stack" style={{ gap: 18 }}>{[...DIMS, 'cpis' as const].map(d => <div key={d}><b className="small">{d === 'cpis' ? 'Contextual impact' : DIM[d].n}</b>{list.map(({ r, c }) => <Mb key={r.id} tight style={{ padding: '3px 0' }} label={<span className="small">{ini(r.p)}</span>} r={fmt(r[d], 1)}><Bar v={r[d]} c={c} /></Mb>)}</div>)}</div></Panel></div>
