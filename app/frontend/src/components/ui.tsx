@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { clamp, num, POS, POS_KEYS, type Maybe, type Pos, type Row, type Team } from '../engine/index.ts';
+import { classify, clsDef, CLS } from '../model/classify.ts';
+import type { Point } from '../model/explain.ts';
+import { crestInk, initials, logoOf, onCol, photoOf } from '../model/media.ts';
+import { evidence, type Check } from '../model/players.ts';
+import { DATA, type ClassId } from '../model/store.ts';
+
+/** Inline styles that include CSS custom properties. */
+export const css = (o: Record<string, string | number | undefined>) => o as CSSProperties;
+
+export const Un = ({ children }: { children: ReactNode }) => <div className="un">{children}</div>;
+export const Bar = ({ v, c, tip }: { v: Maybe<number>; c: string; tip?: string }) =>
+  <div className="bar" style={css({ '--c': c })} data-tip={tip}>{num(v) && v > 0 ? <i style={{ width: `${clamp(v, 0, 100)}%` }} /> : null}</div>;
+export const Legend = ({ items }: { items: [color: string, text: string][] }) =>
+  <div className="leg">{items.map(([c, t]) => <span key={t}><i style={css({ '--c': c })} />{t}</span>)}</div>;
+
+/* ---- pictures: the initials or drawn crest are used whenever an image is missing or fails to load ---- */
+export function Crest({ t, size = 26 }: { t: Team; size?: number }) {
+  const logo = logoOf(t), [failed, setFailed] = useState<string | null>(null);
+  if (logo && failed !== logo) return <img className="crest" src={logo} width={size} height={size} alt="" loading="lazy" style={{ objectFit: 'contain' }} onError={() => setFailed(logo)} />;
+  const [a = '#97A2C4', b = '#142044'] = t.colors, code = (t.code || t.id).slice(0, 3).toUpperCase(), long = code.length > 2;
+  return <svg className="crest" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+    <path fill={a} stroke="var(--badge)" strokeWidth="1.5" d="M20 1.5 36.5 6v15.5c0 8.5-7 14-16.5 17.5C10.5 35.5 3.5 30 3.5 21.5V6Z" />
+    <path d="M3.5 27.5h33c-2.3 5.3-8.5 8.8-16.5 11.5-8-2.7-14.2-6.2-16.5-11.5Z" fill={b} />
+    <text x="20" y={long ? 22 : 23} textAnchor="middle" style={{ font: `700 ${long ? 14 : 17}px var(--disp)`, fill: crestInk(a, b) }}>{code}</text>
+  </svg>;
+}
+export function Avatar({ r, size = 38, nobadge }: { r: Pick<Row, 'p' | 't' | 'id'>; size?: number; nobadge?: boolean }) {
+  const photo = photoOf(r), c = r.t.colors[0] || '#33415F', [failed, setFailed] = useState<string | null>(null), [loaded, setLoaded] = useState<string | null>(null), show = photo && failed !== photo;
+  return <span className="av" style={css({ '--s': `${size}px` })}>
+    <span className="ph" style={{ background: c, color: onCol(c) }} aria-hidden="true">{show && loaded === photo ? null : initials(r.p.name)}
+      {show ? <img src={photo} alt="" loading="lazy" onLoad={() => setLoaded(photo)} onError={() => setFailed(photo)} /> : null}</span>
+    {nobadge ? null : <span className="bd"><Crest t={r.t} size={Math.max(15, Math.round(size * .36))} /></span>}
+  </span>;
+}
+export const Who = ({ r, size = 40, pos }: { r: Row; size?: number; pos?: boolean }) =>
+  <Link className="who" to={`/player/${r.id}`}><Avatar r={r} size={size} /><span style={{ minWidth: 0 }}><b>{r.p.name}</b><small>{r.t.name}{pos ? `, ${POS[r.pos].one}` : ''}</small></span></Link>;
+
+/* ---- evidence and classification ---- */
+export function Evi({ r }: { r: Row }) {
+  const e = evidence(r);
+  return <span className="evi" data-tip={e.checks.map(c => (c.ok ? '✓ ' : '✕ ') + c.t).join('\n')} tabIndex={0}>
+    {[0, 1, 2, 3, 4].map(i => <i key={i} className={i < e.n ? 'f' : ''} />)}<span style={{ marginLeft: 5 }}>{e.level}</span></span>;
+}
+export const CheckList = ({ checks, asks }: { checks: Check[]; asks?: boolean }) => <>{checks.map(x =>
+  <div key={x.t} className="row" style={{ padding: '4px 0', alignItems: 'flex-start', fontSize: 14 }}>
+    <b className={x.ok ? 'up' : 'down'} style={{ width: 18, flex: 'none' }} aria-label={x.ok ? 'met' : 'not met'}>{x.ok ? '✓' : '✕'}</b>
+    <span>{x.t}{x.need ? <span className="small dim"> ({asks ? 'asks for ' : ''}{x.need})</span> : null}</span></div>)}</>;
+export function WhyClass({ r }: { r: Row }) {
+  const k = classify(r);
+  return <><p className="small">{r.p.name} is classed as <b>{k.n.toLowerCase()}</b>. Rule: {clsDef(k.id)}.</p><div style={{ marginTop: 8 }}><CheckList checks={k.checks} /></div></>;
+}
+export const Dot = ({ k }: { k: ClassId }) => <i className="dot" style={k === 'insufficient' ? { background: 'transparent', border: '2px dashed var(--ink3)' } : { background: CLS[k].c }} />;
+export const EvList = ({ points }: { points: Point[] }) => <ul>{points.map(p => <li key={p.k} className="ev" style={css({ '--c': p.c })}><span>{p.t}</span></li>)}</ul>;
+export const LimList = ({ items }: { items: string[] }) =>
+  <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 9 }}>{items.map(t => <li key={t} className="ev l"><span>{t}</span></li>)}</ul>;
+
+/* ---- controls ---- */
+export function Seg<T extends string>({ items, value, onPick, label, style }: { items: [id: T, text: string, tip?: string][]; value: T; onPick: (id: T) => void; label?: string; style?: CSSProperties }) {
+  return <div className="seg" role="group" aria-label={label} style={style}>{items.map(([id, text, tip]) =>
+    <button key={id} type="button" aria-pressed={id === value} data-tip={tip} onClick={() => onPick(id)}>{text}</button>)}</div>;
+}
+const ROLES = POS_KEYS.map(k => [k, POS[k].name] as [Pos, string]);
+export const PosSeg = ({ value, onPick }: { value: Pos; onPick: (p: Pos) => void }) => <Seg label="Position" items={ROLES} value={value} onPick={onPick} />;
+export const PosSegAll = ({ value, onPick }: { value: Pos | ''; onPick: (p: Pos | '') => void }) => <Seg<Pos | ''> label="Position" items={[['', 'All roles'], ...ROLES]} value={value} onPick={onPick} />;
+export const ClubSelect = ({ id, value, onPick }: { id: string; value: string; onPick: (v: string) => void }) =>
+  <select id={id} value={value} onChange={e => onPick(e.target.value)}><option value="">All clubs</option>
+    {[...DATA.teams].sort((a, b) => a.name.localeCompare(b.name)).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
+
+type RangeProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & { value: number; min: number; max: number; color?: string; onValue: (v: number) => void };
+/** A slider that moves at once and tells the model at most once per frame. */
+export function Range({ value, color, onValue, style, ...rest }: RangeProps) {
+  const [local, setLocal] = useState(value), frame = useRef(0);
+  useEffect(() => setLocal(value), [value]);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  return <input type="range" {...rest} value={local} style={{ ...style, ...css({ '--f': `${100 * (local - rest.min) / (rest.max - rest.min)}%`, ...(color ? { '--c': color } : {}) }) }}
+    onChange={e => { const v = +e.target.value; setLocal(v); cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(() => onValue(v)); }} />;
+}
+/** A labelled slider with its current value on the right. */
+export const Slider = ({ id, label, out, ...rest }: RangeProps & { id: string; label: string; out: ReactNode }) =>
+  <div className="sl"><div><label htmlFor={id}>{label}</label><b>{out}</b></div><Range id={id} {...rest} /></div>;
+
+export const Mb = ({ label, children, r, sub, tip, style }: { label: ReactNode; children: ReactNode; r: ReactNode; sub?: ReactNode; tip?: string; style?: CSSProperties }) =>
+  <div className="mb" data-tip={tip} style={style}><span>{label}</span>{children}<span className="r">{r}{sub != null && sub !== '' ? <small>{sub}</small> : null}</span></div>;
