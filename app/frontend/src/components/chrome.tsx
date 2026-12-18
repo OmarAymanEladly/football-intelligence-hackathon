@@ -54,8 +54,11 @@ const Logo = () => <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="
   <path d="M20 20L8.5 10.5M20 20L32 12M20 20L12 31.5M20 20L31 30" stroke="#EAF6EE" strokeOpacity=".75" strokeWidth="1.3" strokeLinecap="round" />
   <g fill="#EAF6EE"><circle cx="8.5" cy="10.5" r="2.5" /><circle cx="32" cy="12" r="2.5" /><circle cx="12" cy="31.5" r="2.5" /><circle cx="31" cy="30" r="2.5" /></g><circle cx="20" cy="20" r="4.4" fill="#D4FF3A" /></svg>;
 
-const toggleAnalyst = () => { update(() => { S.analyst = !S.analyst; S.method = S.analyst ? 'tech' : 'simple'; savePrefs(); }); toast(S.analyst ? 'Analyst mode on: technical detail shown' : 'Analyst mode off'); };
 const toggleTheme = () => update(() => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; savePrefs(); });
+/** Sun in the dark theme, moon in the light one: the icon shows where a click takes you. */
+const ThemeButton = ({ id }: { id?: string }) => <button className="ic theme" id={id} aria-label={S.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme'} onClick={toggleTheme}>
+  {S.theme === 'dark' ? <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" /></svg>
+    : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5 8.6 8.6 0 1 0 20.5 14.6Z" fill="currentColor" /></svg>}</button>;
 
 function useHere() {
   const at = useLocation().pathname.slice(1).split('/')[0];
@@ -69,26 +72,24 @@ export function Header() {
     <Link className="brand" to="/" aria-label={`${BRAND} home`}><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></Link>
     <nav className="main strip" ref={strip} id="nav" aria-label="Main">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined}>{n[1]}</Link> : <span key={i} className="gap" />)}</nav>
     <div className="tools"><Search shortcut />
-      <button className="ic" id="an" aria-pressed={S.analyst} onClick={toggleAnalyst}>Analyst<span className="lbl"> mode</span></button>
-      <button className="ic" id="th" aria-label="Switch colour theme" onClick={toggleTheme}>{S.theme === 'dark' ? 'Light' : 'Dark'}</button>
-      {FEATURES.fanZone ? <Link className="ic" id="pts" to="/fan" style={{ textDecoration: 'none' }}>{Fan.points} pts</Link> : null}</div>
+      <ThemeButton id="th" />
+      {FEATURES.fanZone ? <Link className="ic" id="pts" to="/fan" style={{ textDecoration: 'none' }}>{Fan.points} pt</Link> : null}</div>
     <button className="ic menu" ref={opener} aria-label="Open menu" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(true)}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5H18M2 10H18M2 15.5H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
   </div>{open ? createPortal(<Drawer close={() => { setOpen(false); opener.current?.focus(); }} isHere={isHere} />, document.body) : null}</header>;
 }
 
-/** The phone menu: search, every page, plus the settings that do not fit in a phone header. */
+/** The phone menu: points and theme at the top, then search and every page. */
 function Drawer({ close, isHere }: { close: () => void; isHere: (to: string) => boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useDialog(box, close, 'nav [aria-current]');
   return <div className="drawer" id="drawer"><div className="scrim" onClick={close} />
     <div className="sheet" ref={box} role="dialog" aria-modal="true" aria-label="Menu">
-      <div className="row sb"><span className="brand"><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></span><button className="ic" aria-label="Close menu" onClick={close}>✕</button></div>
+      <div className="dhd"><span className="brand"><Logo /><span className="bw"><b>{BRAND}</b></span></span>
+        {FEATURES.fanZone ? <Link className="ptbox" to="/fan" onClick={close} aria-label={`${Fan.points} Fan Zone points`}>{Fan.points} pt</Link> : null}
+        <span className="dtools"><ThemeButton /><button className="ic" aria-label="Close menu" onClick={close}>✕</button></span></div>
       <Search id="mq" />
       <nav aria-label="Pages">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined} onClick={close}>{n[1]}</Link> : <hr key={i} />)}</nav>
-      <div className="set">
-        <button className="ic" aria-pressed={S.analyst} onClick={toggleAnalyst}><span>Analyst mode</span><span>{S.analyst ? 'On' : 'Off'}</span></button>
-        <button className="ic" onClick={toggleTheme}><span>Colour theme</span><span>{S.theme === 'dark' ? 'Dark' : 'Light'}</span></button>
-        {FEATURES.fanZone ? <Link className="ic" to="/fan" onClick={close} style={{ textDecoration: 'none' }}><span>Fan Zone points</span><span>{Fan.points}</span></Link> : null}</div></div></div>;
+</div></div>;
 }
 
 export const Footer = () => <footer><div className="wrap"><Status /><span>{BRAND}: which players mattered most to their own teams. Prototype for the KoraStats × Koratech Football Intelligence Hackathon.</span><span>Estimates are associations, not proof of cause.</span></div></footer>;
