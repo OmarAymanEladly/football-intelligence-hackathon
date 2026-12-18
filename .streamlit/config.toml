@@ -1,0 +1,23 @@
+[server]
+runOnSave = true
+
+[browser]
+gatherUsageStats = false
+
+# Light and dark themes. Users switch between them in the app menu (top right, Settings).
+[theme]
+primaryColor = "#E9A52B"
+font = "sans-serif"
+baseRadius = "medium"
+
+[theme.light]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F5F9"
+textColor = "#101A33"
+borderColor = "#DCE2EB"
+
+[theme.dark]
+backgroundColor = "#0E1630"
+secondaryBackgroundColor = "#16213F"
+textColor = "#EEF1F8"
+borderColor = "#2A3760"

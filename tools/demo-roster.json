@@ -1,0 +1,1295 @@
+{
+ "note": "Real 2025–26 identities. Squads: English Wikipedia club pages as they stood at the end of May 2026 (April 2026 for Ceramica Cleopatra, Al Masry and National Bank of Egypt) and national-football-teams.com 2025/26 club pages. roleBasis \"assumed\" means sources gave only defender or midfielder and the detailed role was chosen for this demo.",
+ "clubs": [
+  {
+   "id": "ZAM",
+   "name": "Zamalek",
+   "colors": [
+    "#FFFFFF",
+    "#D31420"
+   ],
+   "official": {
+    "position": 1,
+    "points": 56,
+    "w": 17,
+    "d": 5,
+    "l": 4,
+    "matches": 26,
+    "group": "championship"
+   },
+   "players": [
+    {
+     "name": "El Mahdy Soliman",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Sobhy",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Omar Gaber",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Abou El Fotouh",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Bentayg",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Baron Ochieng",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hossam Abdelmaguid",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Hamdy",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Ismail",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmad Hossam",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Shehata",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mahmoud Gehad",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Rabie",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed El Sayed",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Abdallah El Said",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Adam Kaied",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Hamdi",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Oday Dabbagh",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Nasser Mansi",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Juan Alvina",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Chico Banza",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Seifeddine Jaziri",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "PYR",
+   "name": "Pyramids",
+   "colors": [
+    "#12284C",
+    "#6EC1E4"
+   ],
+   "official": {
+    "position": 2,
+    "points": 54,
+    "w": 16,
+    "d": 6,
+    "l": 4,
+    "matches": 26,
+    "group": "championship"
+   },
+   "players": [
+    {
+     "name": "Ahmed El Shenawy",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Sherif Ekramy",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Chibi",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Karim Hafez",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Hamdy",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Fawzi El Henawy",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Samy",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Osama Galal",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ali Gabr",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Marei",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohanad Lasheen",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hamed Hamdan",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Tawfik",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Zalaka",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Walid El Karti",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Nasser Maher",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Youssef Obama",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Fiston Mayele",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mostafa Fathi",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mostafa Ziko",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ewerton",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Odeh Al-Fakhouri",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "AHL",
+   "name": "Al Ahly",
+   "colors": [
+    "#CC0000",
+    "#F3D27A"
+   ],
+   "official": {
+    "position": 3,
+    "points": 53,
+    "w": 15,
+    "d": 8,
+    "l": 3,
+    "matches": 26,
+    "group": "championship"
+   },
+   "players": [
+    {
+     "name": "Mohamed El Shenawy",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mostafa Shobeir",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Hany",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Youssef Belammari",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Shokry",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Karim Fouad",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Yasser Ibrahim",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Yassin Marei",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Ramadan",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hady Reyad",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Marwan Attia",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Aliou Dieng",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Ben Romdhane",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Nabil Koka",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Emam Ashour",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Zizo",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Achraf Bencharki",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mahmoud Trézéguet",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Sherif",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hussein El Shahat",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Taher Mohamed",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ieltsin Camões",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "CER",
+   "name": "Ceramica Cleopatra",
+   "colors": [
+    "#880000",
+    "#FFFFFF"
+   ],
+   "official": {
+    "position": 4,
+    "points": 44,
+    "w": 12,
+    "d": 8,
+    "l": 6,
+    "matches": 26,
+    "group": "championship"
+   },
+   "players": [
+    {
+     "name": "Mohamed Bassam",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Koko",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hussein El Sayed",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Hany",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Karim El Debes",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Omar Kamal",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ragab Nabil",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Saad Samir",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed El Maghrabi",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Abdin",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Amr El Solia",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Justice Arthur",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Belhadji",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Karim Nedved",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Sadek",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Abdallah Magdy",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Samir",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Fagrie Lakay",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Sodiq Awujoola",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Islam Issa",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ayman Mukka",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Freddy Kouablan",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "MAS",
+   "name": "Al Masry",
+   "colors": [
+    "#00924F",
+    "#FFFFFF"
+   ],
+   "official": {
+    "position": 5,
+    "points": 40,
+    "w": 10,
+    "d": 10,
+    "l": 6,
+    "matches": 26,
+    "group": "championship"
+   },
+   "players": [
+    {
+     "name": "Essam Tharwat",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Gad",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Karim El Eraki",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Baher El Mohamady",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Eid",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Youssef El Gohary",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Khaled Sobhi",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Ayman Mansour",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Hashem",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Dabash",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mahmoud Hamada",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Bonheur Mugisha",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Makhlouf",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Hassan Ali",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Abderrahim Deghmoum",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Omar El Saaiy",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mido Gaber",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Salah Mohsen",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Fakhreddine Ben Youssef",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed El Shamy",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "John Ebuka",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Pape Badji",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "ENP",
+   "name": "ENPPI",
+   "colors": [
+    "#1D4FA0",
+    "#F7C948"
+   ],
+   "official": {
+    "position": 6,
+    "points": 36,
+    "w": 8,
+    "d": 12,
+    "l": 6,
+    "matches": 26,
+    "group": "championship"
+   },
+   "players": [
+    {
+     "name": "Abdelrahman Samir",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Reda El Sayed",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Marwan Dawoud",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohab Samy",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Kalosha",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Hazem Temsah",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Sabeha",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Hesham Adel",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Abdallah Adel",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Samir",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ali Mahmoud",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed El Agouz",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Kofta",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mody Naser",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Hamed Abdallah",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Emad Mayhoub",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Suleiman Garba",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Kahraba",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Rafik Kabou",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Zaki",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Hathout",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Youssef Oubaba",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "SMO",
+   "name": "Smouha",
+   "colors": [
+    "#011AD3",
+    "#FFFFFF"
+   ],
+   "official": {
+    "position": 7,
+    "points": 31,
+    "w": 8,
+    "d": 7,
+    "l": 11,
+    "matches": 26,
+    "group": "championship"
+   },
+   "players": [
+    {
+     "name": "El Hany Soliman",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Ashraf",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Wahid",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Sherif Reda",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hesham Hafez",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mido Mostafa",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Barakat Haggag",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Ragab",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Abdallah Bostangy",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Abdelrahman Amer",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Samadou Attidjikou",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Canaria",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Islam Ateya",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Amr El Sisi",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mostafa El Badry",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Adham Hamada",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Dokou Dodo",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Samuel Amadi",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Salem",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Abdelkabir El Ouadi",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Islam Gaber",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Khaled",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "WAD",
+   "name": "Wadi Degla",
+   "colors": [
+    "#F7D708",
+    "#000000"
+   ],
+   "official": {
+    "position": 8,
+    "points": 53,
+    "w": 13,
+    "d": 14,
+    "l": 6,
+    "matches": 33,
+    "group": "relegation"
+   },
+   "players": [
+    {
+     "name": "Amr Hossam",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hassan El Hattab",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Shady Maher",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Dahroug",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Dahesh",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Samy El Degwy",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Omar Adly",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Seif Teka",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Ayman",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Kamal Aboul-Fetouh",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Hesham Mohamed",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Danijel Miškić",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Islam Adel",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Talaat",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Scholes",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Winful Cobbinah",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ibrahim El Bahnasi",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Franck Boli",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Diasty",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ali Hussein",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Youssef Oya",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mees Kaandorp",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "ZED",
+   "name": "ZED",
+   "colors": [
+    "#111111",
+    "#FFFFFF"
+   ],
+   "official": {
+    "position": 9,
+    "points": 49,
+    "w": 12,
+    "d": 13,
+    "l": 8,
+    "matches": 33,
+    "group": "relegation"
+   },
+   "players": [
+    {
+     "name": "Ali Lotfi",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Nader",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Tarek Alaa",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Castelo",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Tarek",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Sameh Ibrahim",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Rabia",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Sayed",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Amara Keita",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Abdallah Bakri",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Maata Magassa",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Peter Zilu Mutumosi",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Khaled Kabaka",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Muhammed Sawaneh",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mahmoud Saber",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Abdel Rahman El Banouby",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Hamdy Alaa",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mostafa Saad",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Atef",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Shady Hussein",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mamadou Bah",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Youssef Osama",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "NBE",
+   "name": "National Bank of Egypt",
+   "colors": [
+    "#0B6B3A",
+    "#F58220"
+   ],
+   "official": {
+    "position": 10,
+    "points": 48,
+    "w": 11,
+    "d": 15,
+    "l": 7,
+    "matches": 33,
+    "group": "relegation"
+   },
+   "players": [
+    {
+     "name": "Abdelaziz El Balouti",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Sobhi",
+     "position": "GK",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Saïdou Simporé",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Hesham Salah",
+     "position": "FB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud El-Gazzar",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Meteb",
+     "position": "FB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Cyrille Dao",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mostafa El Zenary",
+     "position": "CB",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Amir Medhat",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Shefo",
+     "position": "CB",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Mohamed Fathy",
+     "position": "DM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Salah Bouchama",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed El Nadry",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Reda",
+     "position": "DM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Ahmed Madbouly",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mohamed Ibrahim",
+     "position": "AM",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mahmoud Emad",
+     "position": "AM",
+     "roleBasis": "assumed"
+    },
+    {
+     "name": "Osama Faisal",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Ahmed Yasser Rayyan",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Yaw Annor",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Mostafa Shalaby",
+     "position": "FW",
+     "roleBasis": "sourced"
+    },
+    {
+     "name": "Sayed Abdallah",
+     "position": "FW",
+     "roleBasis": "sourced"
+    }
+   ]
+  }
+ ]
+}
