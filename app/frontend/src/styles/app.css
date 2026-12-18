@@ -22,9 +22,6 @@ a{color:inherit}button,select,input{font:inherit;color:inherit}button{cursor:poi
 .wrap{max-width:1340px;margin:0 auto;padding:0 28px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* header */
-.strip{background:var(--accent);color:var(--on-accent);font-size:13px}
-.strip .wrap{display:flex;gap:8px 18px;align-items:center;min-height:30px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px}
-.strip button{background:none;border:0;padding:0;text-decoration:underline;font-weight:600}.strip .sp{flex:1}
 .stick{position:sticky;top:0;z-index:30}header.top{background:var(--bg);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:16px;height:62px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
@@ -138,7 +135,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @media(max-width:1180px){header.top .wrap{flex-wrap:wrap;height:auto;padding-top:9px;gap:8px 14px}nav.main{order:3;flex-basis:100%;height:44px}.brand{flex:1}}@media(max-width:680px){.brand{flex:1 1 100%}}
 
 /* ---- portraits, badges, brand ---- */
-.brand b{text-transform:uppercase;letter-spacing:.08em;font-size:22px}.strip .nt{flex:1 1 640px}
+.brand b{text-transform:uppercase;letter-spacing:.08em;font-size:22px}
 .av{position:relative;display:inline-block;flex:none;width:var(--s);height:var(--s)}
 .av .ph{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:600 calc(var(--s)*.36)/1 var(--disp);box-shadow:0 0 0 1.5px var(--line)}
 .av .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -154,7 +151,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .gscore{text-align:right}.gscore b{display:block;font:600 34px/1 var(--disp)}.gscore span{font-size:13px;color:var(--ink2)}
 .dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.dots i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;border:1.5px solid var(--line);color:var(--ink2)}.dots .y{border-color:var(--up);color:var(--up)}.dots .n{border-color:var(--down);color:var(--down)}.dots .at{box-shadow:0 0 0 2.500px var(--accent)}
 .games>a.on{box-shadow:inset 0 0 0 2px var(--accent)!important}.resume{font-weight:700;font-size:13.5px}
-@media(max-width:680px){.duo{flex-wrap:wrap}.cred{columns:1}.node .pic .sc{right:-14px}.strip{font-size:12px}.strip .wrap{gap:2px 14px}.strip .sp{display:none}.gscore{text-align:left}}
+@media(max-width:680px){.duo{flex-wrap:wrap}.cred{columns:1}.node .pic .sc{right:-14px}.gscore{text-align:left}}
 #toast:not(.on){visibility:hidden}
 .node b,.node>span:not(.pic){text-shadow:0 0 3px var(--pitch),0 0 3px var(--pitch),0 0 6px var(--pitch)}
 @media(max-width:680px){.opt{flex-wrap:wrap;row-gap:4px}.opt>span:not(.av):not(.m){flex:1 1 60%}.opt .m{white-space:normal;margin-left:0}.opt .m.num{margin-left:auto}}
@@ -172,8 +169,6 @@ h2{font-weight:700;text-transform:uppercase;font-size:30px;letter-spacing:.005em
 .lede{font-size:18px;line-height:1.5}
 main{counter-reset:sec}.sec>.hd h2{counter-increment:sec}.sec>.hd h2:before{content:counter(sec,decimal-leading-zero);font:800 15px/1 var(--disp);color:var(--acc-ink);display:block;letter-spacing:.12em;margin-bottom:6px}
 /* chrome */
-.strip{background:repeating-linear-gradient(-45deg,var(--warn) 0 16px,color-mix(in srgb,var(--warn) 86%,#000) 16px 32px);color:#0A120F;font-weight:500}
-.strip b{font-family:var(--disp);font-weight:800;letter-spacing:.06em}
 header.top{background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .brand b{font:800 26px/1 var(--disp);letter-spacing:.06em}
 nav.main a{font:600 16px/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;border-bottom-width:3px}
@@ -241,7 +236,8 @@ footer .wrap:before{content:"TACTICLY";flex:1 1 100%;font:800 clamp(64px,13vw,19
 @media(max-width:1340px){.brand .bw small{display:none}}
 svg .go{cursor:pointer}
 
-#data{scroll-margin-top:110px}
+#data{scroll-margin-top:90px}
+footer .status{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 18px}
 .splash{min-height:60vh;display:grid;place-content:center;gap:14px;text-align:center}
 .splash i{display:block;width:34px;height:34px;margin:auto;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:turn 1s linear infinite}
 @keyframes turn{to{transform:rotate(1turn)}}

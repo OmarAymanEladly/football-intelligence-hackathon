@@ -20,7 +20,7 @@ explains why, and shows how firm each pick is.
 | Fan Zone | Games that use the same numbers |
 
 > **Demo data.** The clubs, players, photos and logos are real. Every statistic and result is synthetic until the official
-> KoraStats dataset is connected, so the rankings say nothing about real performances. Every page carries this notice.
+> KoraStats dataset is connected, so the rankings say nothing about real performances. The footer of every page says so.
 
 ### Run it
 

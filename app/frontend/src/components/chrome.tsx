@@ -1,29 +1,26 @@
-/* Everything around the page: demo notice, navigation, search, tooltip and toast. */
+/* Everything around the page: navigation, search, tooltip and toast. */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { clamp, POS, TIERS } from '../engine/index.ts';
 import { Fan } from '../fan/progress.ts';
 import { fmt } from '../model/format.ts';
 import { matchesQuery } from '../model/players.ts';
-import { BRAND, cur, DATA, FEATURES, isCustom, isDemo, normW, PRESETS, resamplingOutdated, resetModel, S, savePrefs, tier, update } from '../model/store.ts';
+import { BRAND, cur, DATA, FEATURES, isCustom, isDemo, normW, resamplingOutdated, resetModel, S, savePrefs, tier, update } from '../model/store.ts';
 import { toast, useToast } from '../model/toast.ts';
 import { Avatar, Crest } from './ui.tsx';
 
 const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/DM', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], null, ['lab', 'Model lab'], ['method', 'Method'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
 
-export function Strip() {
-  const w = normW(S.cfg.w), [head, ...rest] = (DATA.meta.notice || 'DEMO MODE — Synthetic performance data. Rankings do not represent actual player performance.').split('DEMO MODE');
-  return <div className="strip" role="note"><div className="wrap">
-    <span className="nt">{isDemo() ? (rest.length ? <>{head}<b>DEMO MODE</b>{rest.join('DEMO MODE')}</> : <><b>DEMO MODE</b> — {head}</>) : <b>{DATA.meta.label}</b>}</span>
-    {S.origin === 'backup' ? <span role="status"><b>Backup data</b>: live data could not be loaded, so this is the copy that ships with the site.</span> : null}
-    <span>Model {S.preset ? PRESETS[S.preset].name.replace('Tacticly d', 'D') : 'custom'}, {fmt(w.ips)} / {fmt(w.tcs)} / {fmt(w.ris)}</span>
-    {tier() !== 'A' || DATA.maxTier !== 'A' ? <span>Data tier {tier()}: {TIERS[tier()].name.toLowerCase()}</span> : null}
-    {resamplingOutdated() ? <span>Resampling ranges still use the default rules</span> : null}
-    <span className="sp" />
-    {isCustom() ? <button onClick={() => { update(resetModel); toast('Default model restored'); }}>Restore default model</button> : null}
-    {S.tier ? <button onClick={() => { update(() => { S.tier = null; }); toast('Full data restored'); }}>Restore full data</button> : null}
-    <Link to="/method?at=data" style={{ fontWeight: 600 }}>Data status</Link>
-  </div></div>;
+/** Where the numbers come from and which settings are active. Sits in the footer of every page. */
+function Status() {
+  const w = normW(S.cfg.w);
+  return <p className="status" role="note">
+    <span>{isDemo() ? 'Demo data: real players and clubs, synthetic statistics.' : DATA.meta.label}</span>
+    {S.origin === 'backup' ? <span><b>Backup data</b>: live data could not be loaded, so this is the copy that ships with the site.</span> : null}
+    {isCustom() ? <span>Custom model, {fmt(w.ips)} / {fmt(w.tcs)} / {fmt(w.ris)}. <button className="link" onClick={() => { update(resetModel); toast('Default model restored'); }}>Restore default model</button></span> : null}
+    {resamplingOutdated() ? <span>Resampling ranges still use the default rules.</span> : null}
+    {tier() !== 'A' || DATA.maxTier !== 'A' ? <span>Data tier {tier()}: {TIERS[tier()].name.toLowerCase()}. {S.tier ? <button className="link" onClick={() => { update(() => { S.tier = null; }); toast('Full data restored'); }}>Restore full data</button> : null}</span> : null}
+    <Link to="/method?at=data">Data status</Link></p>;
 }
 
 function Search() {
@@ -67,7 +64,7 @@ export function Header() {
   </div></header>;
 }
 
-export const Footer = () => <footer><div className="wrap"><span>{BRAND}: which players mattered most to their own teams. Prototype for the KoraStats × Koratech Football Intelligence Hackathon.</span><span>Estimates are associations, not proof of cause.</span></div></footer>;
+export const Footer = () => <footer><div className="wrap"><Status /><span>{BRAND}: which players mattered most to their own teams. Prototype for the KoraStats × Koratech Football Intelligence Hackathon.</span><span>Estimates are associations, not proof of cause.</span></div></footer>;
 
 /** One tooltip for the whole page: any element with data-tip gets it on hover or keyboard focus. */
 export function Tooltip() {
