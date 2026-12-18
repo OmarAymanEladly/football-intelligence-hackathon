@@ -25,11 +25,12 @@ function Status() {
     <Link to="/method?at=data">Data status</Link></p>;
 }
 
-function Search() {
+/** Players and clubs by name. `shortcut` lets the / key jump to it; only the header copy takes it. */
+function Search({ id = 'q', shortcut }: { id?: string; shortcut?: boolean }) {
   const [q, setQ] = useState(''), [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), go = useNavigate(), v = q.trim().toLowerCase();
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) { e.preventDefault(); input.current?.focus(); }
+      if (shortcut && e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) { e.preventDefault(); input.current?.focus(); }
       if (e.key === 'Escape') setOpen(false);
     };
     const click = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -40,8 +41,8 @@ function Search() {
   const players = v ? Object.values(cur().byId).filter(r => matchesQuery(r, v)).sort((a, b) => (b.eligible ? b.cpis ?? 0 : 0) - (a.eligible ? a.cpis ?? 0 : 0)).slice(0, 6) : [];
   const first = clubs[0] ? `/clubs/${clubs[0].id}` : players[0] ? `/player/${players[0].id}` : null;
   const leave = () => { setQ(''); setOpen(false); input.current?.blur(); };
-  return <div className="search" ref={box}><label className="sr" htmlFor="q">Search players and clubs</label>
-    <input type="search" id="q" ref={input} placeholder="Search" autoComplete="off" value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onKeyDown={e => { if (e.key === 'Enter' && first) { void go(first); leave(); } }} />
+  return <div className="search" ref={box}><label className="sr" htmlFor={id}>Search players and clubs</label>
+    <input type="search" id={id} ref={input} placeholder="Search" autoComplete="off" value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onKeyDown={e => { if (e.key === 'Enter' && first) { void go(first); leave(); } }} />
     {open && v ? <div className="drop" onClick={e => { if ((e.target as Element).closest('a')) leave(); }}>
       {clubs.map(t => <Link key={t.id} to={`/clubs/${t.id}`}><Crest t={t} size={26} /><span>{t.name}</span></Link>)}
       {players.map(r => <Link key={r.id} to={`/player/${r.id}`}><Avatar r={r} size={32} /><span>{r.p.name}<br /><small className="muted">{r.t.name}, {POS[r.pos].one}</small></span></Link>)}
@@ -65,23 +66,24 @@ export function Header() {
   const strip = useStrip<HTMLElement>(), isHere = useHere(), path = useLocation().pathname, [open, setOpen] = useState(false), opener = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [path]);
   return <header className="top"><div className="wrap">
-    <button className="ic menu" ref={opener} aria-label="Open menu" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(true)}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5H18M2 10H18M2 15.5H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
     <Link className="brand" to="/" aria-label={`${BRAND} home`}><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></Link>
     <nav className="main strip" ref={strip} id="nav" aria-label="Main">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined}>{n[1]}</Link> : <span key={i} className="gap" />)}</nav>
-    <div className="tools"><Search />
+    <div className="tools"><Search shortcut />
       <button className="ic" id="an" aria-pressed={S.analyst} onClick={toggleAnalyst}>Analyst<span className="lbl"> mode</span></button>
       <button className="ic" id="th" aria-label="Switch colour theme" onClick={toggleTheme}>{S.theme === 'dark' ? 'Light' : 'Dark'}</button>
       {FEATURES.fanZone ? <Link className="ic" id="pts" to="/fan" style={{ textDecoration: 'none' }}>{Fan.points} pts</Link> : null}</div>
+    <button className="ic menu" ref={opener} aria-label="Open menu" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(true)}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5H18M2 10H18M2 15.5H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
   </div>{open ? createPortal(<Drawer close={() => { setOpen(false); opener.current?.focus(); }} isHere={isHere} />, document.body) : null}</header>;
 }
 
-/** The phone menu: every page, plus the settings that do not fit in a phone header. */
+/** The phone menu: search, every page, plus the settings that do not fit in a phone header. */
 function Drawer({ close, isHere }: { close: () => void; isHere: (to: string) => boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useDialog(box, close, 'nav [aria-current]');
   return <div className="drawer" id="drawer"><div className="scrim" onClick={close} />
     <div className="sheet" ref={box} role="dialog" aria-modal="true" aria-label="Menu">
       <div className="row sb"><span className="brand"><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></span><button className="ic" aria-label="Close menu" onClick={close}>✕</button></div>
+      <Search id="mq" />
       <nav aria-label="Pages">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined} onClick={close}>{n[1]}</Link> : <hr key={i} />)}</nav>
       <div className="set">
         <button className="ic" aria-pressed={S.analyst} onClick={toggleAnalyst}><span>Analyst mode</span><span>{S.analyst ? 'On' : 'Off'}</span></button>

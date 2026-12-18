@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { METRICS, num, POS, POS_KEYS, type Pos, type Row } from '../engine/index.ts';
-import { Bar, ClubSelect, Evi, Modal, Range, Seg, SegNav, Who } from '../components/ui.tsx';
+import { Bar, ClubSelect, Evi, Modal, Range, SegNav, Who } from '../components/ui.tsx';
 import { inCompare, toggleCompare } from '../model/compare.ts';
 import { fmt, lc, mval, ord } from '../model/format.ts';
 import { DIM, evidence, LENS, matchesQuery } from '../model/players.ts';
@@ -32,7 +32,7 @@ export function Rankings({ pos }: { pos: Pos }) {
       <div style={{ marginTop: 16 }}><RankTable pos={pos} metric={metric} /></div></div>
     {open ? <Modal title="Filter and sort" close={() => setOpen(false)} foot={<><button className="link" disabled={!active.length} onClick={() => setRk(FILTERS_OFF)}>Clear filters</button><button className="btn pri" onClick={() => setOpen(false)}>{shown ? `Show ${shown} ${shown === 1 ? 'player' : 'players'}` : 'No players match'}</button></>}>
       <div className="filters">
-        <div className="fl wide">Rank by<Seg items={LENSES} value={k.lens} onPick={id => setRk({ lens: id, sort: id, dir: -1 })} label="Rank by" /></div>
+        <label htmlFor="rkl" className="wide">Rank by<select id="rkl" value={k.lens} onChange={e => { const id = e.target.value as LensId; setRk({ lens: id, sort: id, dir: -1 }); }}>{LENSES.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></label>
         <label htmlFor="rkq">Player<input id="rkq" type="search" value={k.q} onChange={e => setRk({ q: e.target.value })} placeholder="Name" /></label>
         <label htmlFor="rkc">Club<ClubSelect id="rkc" value={k.club} onPick={club => setRk({ club })} /></label>
         <label htmlFor="rkm"><span>Played at least <b className="num">{k.min}%</b> of club minutes</span><Range id="rkm" min={0} max={90} step={5} value={k.min} onValue={min => setRk({ min })} /></label>
