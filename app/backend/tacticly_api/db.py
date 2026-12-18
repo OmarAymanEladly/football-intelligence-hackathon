@@ -17,6 +17,7 @@ def api_engine() -> Engine:
         pool_size=2,
         max_overflow=3,
         pool_pre_ping=True,
+        pool_recycle=240,
         connect_args={"connect_timeout": 8, **NO_PREPARED_STATEMENTS},
     )
 

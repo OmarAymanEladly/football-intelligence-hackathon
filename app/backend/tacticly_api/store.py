@@ -15,10 +15,15 @@ from .validate import check
 LOAD_LOCK = 7_265_101
 
 
+def lock(connection: Connection) -> None:
+    """Held until the transaction ends. Loads wait for each other, and readers are not affected."""
+    connection.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": LOAD_LOCK})
+
+
 def replace_dataset(connection: Connection, raw: Record) -> int:
     """Validates, then swaps the dataset. The caller owns the transaction, so a failure leaves the old data in place."""
     check(raw)
-    connection.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": LOAD_LOCK})  # two loads at once would both insert
+    lock(connection)
     connection.execute(delete(Dataset))
     checksum = hashlib.sha256(json.dumps(raw, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     # Tables hold the lists. Everything else, and a list that was absent or null, is kept as it was.

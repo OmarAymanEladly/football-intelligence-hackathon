@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -31,4 +32,8 @@ def with_driver(url: str) -> str:
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]  # values come from the environment
+    try:
+        return Settings()  # type: ignore[call-arg]  # values come from the environment
+    except ValidationError:
+        # The original message repeats the values it received, which can include a password.
+        raise RuntimeError("DATABASE_URL is not set") from None

@@ -22,6 +22,13 @@ describe('demo data', () => {
   });
 });
 
+describe('a file that does not follow the contract is refused, not half shown', () => {
+  it.each<[string, (d: any) => void]>([
+    ['stats is text', d => { d.players[0].stats = 'x'; }], ['totals is a number', d => { d.teams[0].totals = 5; }], ['notice is a number', d => { d.meta.notice = 5; }],
+    ['draws without scores', d => { d.players[0].bootstrap = { segment: { a: 1 } }; }], ['round is text', d => { d.matches[0].md = 'one'; }], ['a player is null', d => { d.players[0] = null; }]
+  ])('%s', (_, damage) => { const d = demo(); damage(d); const r = normalise(d); expect(r.errors.length).toBeGreaterThan(0); expect(r.ds).toBeUndefined(); });
+});
+
 describe('pictures', () => {
   it('has a photo of the right person at the right club for every player', () => {
     for (const p of ds.players) {
