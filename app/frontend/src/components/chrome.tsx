@@ -5,7 +5,7 @@ import { clamp, POS, TIERS } from '../engine/index.ts';
 import { Fan } from '../fan/progress.ts';
 import { fmt } from '../model/format.ts';
 import { matchesQuery } from '../model/players.ts';
-import { BRAND, cur, DATA, FEATURES, isCustom, isDemo, normW, PRESETS, resetModel, S, savePrefs, tier, update } from '../model/store.ts';
+import { BRAND, cur, DATA, FEATURES, isCustom, isDemo, normW, PRESETS, resamplingOutdated, resetModel, S, savePrefs, tier, update } from '../model/store.ts';
 import { toast, useToast } from '../model/toast.ts';
 import { Avatar, Crest } from './ui.tsx';
 
@@ -15,9 +15,10 @@ export function Strip() {
   const w = normW(S.cfg.w), [head, ...rest] = (DATA.meta.notice || 'DEMO MODE — Synthetic performance data. Rankings do not represent actual player performance.').split('DEMO MODE');
   return <div className="strip" role="note"><div className="wrap">
     <span className="nt">{isDemo() ? (rest.length ? <>{head}<b>DEMO MODE</b>{rest.join('DEMO MODE')}</> : <><b>DEMO MODE</b> — {head}</>) : <b>{DATA.meta.label}</b>}</span>
-    {S.origin === 'backup' ? <span role="status"><b>Backup data</b>: the server could not be reached, so this is the copy that ships with the site.</span> : null}
+    {S.origin === 'backup' ? <span role="status"><b>Backup data</b>: live data could not be loaded, so this is the copy that ships with the site.</span> : null}
     <span>Model {S.preset ? PRESETS[S.preset].name.replace('Tacticly d', 'D') : 'custom'}, {fmt(w.ips)} / {fmt(w.tcs)} / {fmt(w.ris)}</span>
     {tier() !== 'A' || DATA.maxTier !== 'A' ? <span>Data tier {tier()}: {TIERS[tier()].name.toLowerCase()}</span> : null}
+    {resamplingOutdated() ? <span>Resampling ranges still use the default rules</span> : null}
     <span className="sp" />
     {isCustom() ? <button onClick={() => { update(resetModel); toast('Default model restored'); }}>Restore default model</button> : null}
     {S.tier ? <button onClick={() => { update(() => { S.tier = null; }); toast('Full data restored'); }}>Restore full data</button> : null}

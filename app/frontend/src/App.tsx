@@ -5,7 +5,7 @@ import { Footer, Header, Strip, Toast, Tooltip } from './components/chrome.tsx';
 import { Un } from './components/ui.tsx';
 import { settleForecast } from './fan/progress.ts';
 import { loadDataset } from './model/source.ts';
-import { BRAND, dataVersion, S, useStore } from './model/store.ts';
+import { BRAND, dataVersion, S, stateKey, useStore } from './model/store.ts';
 import { Clubs } from './pages/Clubs.tsx';
 import { Compare } from './pages/Compare.tsx';
 import { Discover } from './pages/Discover.tsx';
@@ -16,10 +16,11 @@ import { Method } from './pages/Method.tsx';
 import { Player } from './pages/Player.tsx';
 import { Rankings } from './pages/Rankings.tsx';
 
-/** One broken page must not take the rest of the site down. Remounted on every new address or dataset. */
-class PageBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+/** One broken page must not take the rest of the site down. Tries again when the settings (`retry`) change. */
+class PageBoundary extends Component<{ children: ReactNode; retry: string }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidUpdate(before: { retry: string }) { if (this.state.error && before.retry !== this.props.retry) this.setState({ error: null }); }
   render() {
     return this.state.error ? <Un>This page could not be drawn from the current dataset. The other pages still work. <span className="dim">{this.state.error.message}</span></Un> : this.props.children;
   }
@@ -42,7 +43,7 @@ export function App() {
 
   if (status !== 'ready') return <main><div className="wrap splash" role="status">{status === 'loading' ? <><i aria-hidden="true" /><p>Loading the league…</p></> : <><h1>The data could not be loaded</h1><p className="muted">Neither the server nor the backup copy answered. Check your connection and try again.</p><p><button className="btn pri" onClick={load}>Try again</button></p></>}</div></main>;
   return <><div className="stick"><Strip /><Header /></div>
-    <main><div className="wrap" id="app"><PageBoundary key={here.pathname + dataVersion()}><Routes>
+    <main><div className="wrap" id="app"><PageBoundary key={here.pathname + dataVersion()} retry={stateKey()}><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/rankings/:pos?" element={<RankingsPage />} />
       <Route path="/player/:id" element={<PlayerPage />} />

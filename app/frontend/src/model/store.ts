@@ -63,7 +63,7 @@ export function setDataset(raw: unknown): Report {
   const r = normalise(raw);
   if (r.errors.length || !r.ds) return r;
   REPORT = r; DATA = r.ds; version++; memo.clear();
-  S.tier = null; S.cmp = []; S.worked = null; S.disc.sel = null;
+  S.tier = null; S.cmp = []; S.worked = null; S.disc.sel = null; S.disc.club = ''; S.rk.club = '';
   return r;
 }
 
@@ -89,6 +89,8 @@ export const cohort = (pos: Pos) => cur().ranks[pos];
 export const stab = (pos: Pos) => cached('st' + tier() + cfgKey(S.cfg) + pos, () => stability(cohort(pos)));
 export const stateKey = () => tier() + cfgKey(S.cfg);
 export const isCustom = () => cfgKey(S.cfg) !== cfgKey(DEFAULT_CFG);
+/** Resampled scores come with the dataset and were made with the default rules. Only the dimension weights can be changed live. */
+export const resamplingOutdated = () => cfgKey({ ...S.cfg, w: DEFAULT_CFG.w }) !== cfgKey(DEFAULT_CFG);
 export const isDemo = () => DATA.meta.source !== 'official';
 export const teamOf = (id: string) => DATA.teams.find(t => t.id === id);
 export const normW = (w: Weights): Weights => { const s = w.ips + w.tcs + w.ris; return { ips: 100 * w.ips / s, tcs: 100 * w.tcs / s, ris: 100 * w.ris / s }; };

@@ -53,7 +53,7 @@ export const eligibleAll = () => POS_KEYS.flatMap(k => gameModel().ranks[k]);
 let keyOf = { version: -1, key: '' };
 /** Identifies the loaded dataset, so a saved game is never continued on different numbers. */
 export function dsKey() {
-  if (keyOf.version !== dataVersion()) keyOf = { version: dataVersion(), key: [DATA.meta.source, DATA.meta.seed ?? DATA.meta.season ?? '', DATA.teams.length, DATA.players.length, DATA.matches.reduce((s, m) => s + m.hxg * (m.md + 1), 0).toFixed(1)].join(':') };
+  if (keyOf.version !== dataVersion()) keyOf = { version: dataVersion(), key: [DATA.meta.source, DATA.meta.seed ?? DATA.meta.season ?? '', DATA.teams.length, DATA.players.length, DATA.matches.reduce((s, m) => s + m.hxg * (m.md + 1), 0).toFixed(1), DATA.maxTier].join(':') };
   return keyOf.key;
 }
 

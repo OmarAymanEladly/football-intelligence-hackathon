@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { DEFAULT_CFG, mean, METRICS, num, POS, POS_KEYS, spearman, WEIGHT_GRID, type Dim, type PartKey, type Row, type Weights } from '../engine/index.ts';
+import { mean, METRICS, num, POS, POS_KEYS, spearman, WEIGHT_GRID, type Dim, type PartKey, type Row, type Weights } from '../engine/index.ts';
 import { Panel, Slope, slopeData, WeightMap, weightMap } from '../components/charts.tsx';
 import { Avatar, Bar, css, PosSeg, Range, Seg, Slider, Un } from '../components/ui.tsx';
 import { fmt } from '../model/format.ts';
 import { DIM, DIMS, ini, sur } from '../model/players.ts';
-import { base, cohort, cur, isCustom, isDemo, normW, PRESETS, resampleFreq, resetModel, S, scoreWith, setPreset, stab, syncPreset, update, type PresetId } from '../model/store.ts';
+import { base, cohort, cur, isCustom, isDemo, normW, PRESETS, resampleFreq, resamplingOutdated, resetModel, S, scoreWith, setPreset, stab, syncPreset, update, type PresetId } from '../model/store.ts';
 import { toast } from '../model/toast.ts';
 
 const PART_LABEL: Record<PartKey, string> = { participation: 'RIS: participation', gap: 'RIS: replacement gap', standout: 'RIS: margin over squad' };
@@ -37,12 +37,7 @@ export function Lab() {
       <Output /></div></>;
 }
 
-/** The resampled scores come with the dataset. They were made with the default rules, so only weights can be changed live. */
-export function ResamplingNote() {
-  const c = S.cfg, d = DEFAULT_CFG;
-  const same = c.padj === d.padj && c.k === d.k && c.shareWeight === d.shareWeight && c.drop === d.drop && JSON.stringify(c.ris) === JSON.stringify(d.ris) && JSON.stringify(c.elig) === JSON.stringify(d.elig);
-  return same ? null : <> <b>Resampling ranges follow the dimension weights only.</b> They were calculated with the default rules{c.padj ? '' : ', possession adjustment included'}.</>;
-}
+const ResamplingNote = () => resamplingOutdated() ? <> <b>Resampling ranges follow the dimension weights only.</b> They were calculated with the default rules{S.cfg.padj ? '' : ', possession adjustment included'}, so a score can fall outside its range.</> : null;
 
 function Output() {
   const B = base(), C = cur(), pos = S.labPos, co = cohort(pos), keep = POS_KEYS.filter(k => B.leaders[k]?.id === C.leaders[k]?.id).length;

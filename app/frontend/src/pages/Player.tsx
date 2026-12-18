@@ -9,7 +9,7 @@ import { classify, clsDef } from '../model/classify.ts';
 import { inCompare, toggleCompare } from '../model/compare.ts';
 import { explain } from '../model/explain.ts';
 import { adjNote, fmt, lc, mval, ord, pc, plural, sgn } from '../model/format.ts';
-import { DIM, DIMS, evidence, lowMetric, sur, topMetrics, typicalShare } from '../model/players.ts';
+import { DIM, DIMS, evidence, lowMetric, noCover, sur, topMetrics, typicalShare } from '../model/players.ts';
 import { cohort, cur, isDemo, normW, P, resampleFreq, S, stab, teamOf, tier, view } from '../model/store.ts';
 
 function teamXgd(r: Row, mi: number) { const m = view().matches[mi]; return m ? (m.home === r.p.teamId ? m.hxg - m.axg : m.axg - m.hxg) : null; }
@@ -24,14 +24,14 @@ const rowsOf = (r: Row): PlayerMatch[] => Object.hasOwn(view().playerMatches, r.
 export function Player({ id }: { id: string }) {
   const r = P(id);
   if (!r) return <><h1>Player not found</h1><div style={{ marginTop: 20 }}><Un>This player is not in the current dataset. <Link to="/rankings/GK">Browse rankings</Link></Un></div></>;
-  const p = r.p, c = POS[r.pos], w = normW(S.cfg.w), added = inCompare(id), e = r.eligible ? explain(r) : null, k = classify(r);
+  const p = r.p, c = POS[r.pos], w = normW(S.cfg.w), added = inCompare(id), scored = r.eligible && num(r.cpis), e = scored ? explain(r) : null, k = classify(r);
   const facts = [p.roleBasis === 'assumed' && 'Detailed role assumed for this demo', num(p.age) && `Age ${p.age}`, p.foot && `${p.foot}-footed`, num(p.apps) && plural(p.apps, 'appearance'), num(p.starts) && plural(p.starts, 'start'), `${fmt(p.minutes)} minutes (${fmt(r.availableShare)}% of the club’s)`].filter(Boolean);
-  const head = <div className="panel" style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) minmax(230px,300px)', gap: 28, alignItems: 'center' }} id="phead"><div className="duo"><Avatar r={r} size={132} />{r.eligible ? <Rosette r={r} size={168} full /> : null}</div>
-    <div><h1 style={{ fontSize: 'clamp(28px,3.2vw,42px)' }}>{p.name}</h1><p className="row w muted" style={{ marginTop: 10, gap: 8 }}><Link className="row" style={{ gap: 8 }} to={`/clubs/${p.teamId}`}><Crest t={r.t} size={26} /> {r.t.name}</Link><span className="tag">{c.one}</span>{r.eligible ? <Link className="tag" to="/discover" data-tip={clsDef(k.id)}>{k.n}</Link> : null}{isDemo() ? <span className="tag demo">Synthetic statistics</span> : null}</p>
+  const head = <div className="panel" style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) minmax(230px,300px)', gap: 28, alignItems: 'center' }} id="phead"><div className="duo"><Avatar r={r} size={132} />{scored ? <Rosette r={r} size={168} full /> : null}</div>
+    <div><h1 style={{ fontSize: 'clamp(28px,3.2vw,42px)' }}>{p.name}</h1><p className="row w muted" style={{ marginTop: 10, gap: 8 }}><Link className="row" style={{ gap: 8 }} to={`/clubs/${p.teamId}`}><Crest t={r.t} size={26} /> {r.t.name}</Link><span className="tag">{c.one}</span>{scored ? <Link className="tag" to="/discover" data-tip={clsDef(k.id)}>{k.n}</Link> : null}{isDemo() ? <span className="tag demo">Synthetic statistics</span> : null}</p>
       <p className="small muted" style={{ marginTop: 8 }}>{facts.join(' · ')}</p>
       {e ? <p style={{ font: '600 22px/1.25 var(--disp)', marginTop: 16 }}>{e.head}</p> : null}
-      {r.eligible ? <div className="row w" style={{ marginTop: 16 }}><button className="btn" aria-pressed={added} onClick={() => toggleCompare(id)}>{added ? 'In comparison' : 'Add to comparison'}</button>{r.rank! <= 3 ? <Link className="btn" to={`/compare/${cohort(r.pos).slice(0, 3).map(x => x.id).join(',')}`}>Compare the top three</Link> : null}</div> : null}</div>
-    <div>{r.eligible ? <><div className="row" style={{ alignItems: 'flex-end', gap: 14 }}><span className="big" style={{ fontSize: 72 }}>{fmt(r.cpis, 1)}</span><span className="small muted" style={{ lineHeight: 1.35, paddingBottom: 4 }}>Impact score<br /><b style={{ color: 'var(--ink)' }}>{ord(r.rank)}</b> of {r.n} {c.name.toLowerCase()}</span></div><div style={{ marginTop: 14 }}><RangeBar r={r} /></div></> : <Un>Below the eligibility threshold ({fmt(p.minutes)} minutes), so not ranked. Scores would rest on too little playing time.</Un>}</div></div>;
+      {scored ? <div className="row w" style={{ marginTop: 16 }}><button className="btn" aria-pressed={added} onClick={() => toggleCompare(id)}>{added ? 'In comparison' : 'Add to comparison'}</button>{r.rank! <= 3 ? <Link className="btn" to={`/compare/${cohort(r.pos).slice(0, 3).map(x => x.id).join(',')}`}>Compare the top three</Link> : null}</div> : null}</div>
+    <div>{scored ? <><div className="row" style={{ alignItems: 'flex-end', gap: 14 }}><span className="big" style={{ fontSize: 72 }}>{fmt(r.cpis, 1)}</span><span className="small muted" style={{ lineHeight: 1.35, paddingBottom: 4 }}>Impact score<br /><b style={{ color: 'var(--ink)' }}>{ord(r.rank)}</b> of {r.n} {c.name.toLowerCase()}</span></div><div style={{ marginTop: 14 }}><RangeBar r={r} /></div></> : r.eligible ? <Un>No score under these settings: every part of the model that still has weight is unavailable for this player. <Link to="/lab">Change the settings</Link></Un> : <Un>Below the eligibility threshold ({fmt(p.minutes)} minutes), so not ranked. Scores would rest on too little playing time.</Un>}</div></div>;
   if (!e) return head;
   const ev = evidence(r), gap = { gap: 20 };
   return <>{head}
@@ -88,12 +88,12 @@ function WithWithout({ r }: { r: Row }) {
       {num(v) ? <i style={{ position: 'absolute', left: `${A ? Math.min(50, x) : 0}%`, width: `${A ? Math.abs(x - 50) : x}%`, top: 0, bottom: 0, background: 'var(--ris)', borderRadius: 3, opacity: faint ? .55 : 1 }} /> : null}{A ? <i style={{ position: 'absolute', left: '50%', top: -4, bottom: -4, width: 1, background: 'var(--ink2)' }} /> : null}</div></Mb>;
   };
   return <Panel title={title} sub={A ? 'Team xG Difference (xG − xGA) per 90 minutes. Below zero means the team conceded the better chances' : 'Points per match, from matches with 45+ minutes played (weaker than true on-pitch data)'}
-    note={<>Regression coefficient, adjusted for team-mates, opponents and home advantage: <b style={{ color: 'var(--ink)' }}>{sgn(pt.adj, 2)}</b>{num(pt.se) ? `, give or take ${fmt(pt.se, 2)}` : ''} in xG Difference per 90{num(r.parts.participation.pct) ? `, ${ord(Math.round(r.parts.participation.pct))} percentile in the role` : ''}. The raw gap mixes in who else played and against whom; the adjusted figure is the one used in the score.</>}>
+    note={!num(pt.adj) ? <>No adjusted figure. {A && num(pt.offMin) ? `The club played only ${fmt(pt.offMin)} minutes without them, too few to estimate one.` : 'There is too little without them to compare with.'} This part is left out of the score and its weight moves to the replacement gap and squad margin.</> : <>Regression coefficient, adjusted for team-mates, opponents and home advantage: <b style={{ color: 'var(--ink)' }}>{sgn(pt.adj, 2)}</b>{num(pt.se) ? `, give or take ${fmt(pt.se, 2)}` : ''} in xG Difference per 90{num(r.parts.participation.pct) ? `, ${ord(Math.round(r.parts.participation.pct))} percentile in the role` : ''}. The raw gap mixes in who else played and against whom; the adjusted figure is the one used in the score.</>}>
     {line('With', on, A ? `${fmt(pt.onMin)} min` : `${fmt(pt.nWith)} matches`, false)}{line('Without', off, A ? `${fmt(pt.offMin)} min` : `${fmt(pt.nWithout)} matches`, true)}</Panel>;
 }
 
 function GapPanel({ r }: { r: Row }) {
-  if (r.gap == null) return <Panel title="Replacement gap"><Un>No same-role team-mate played 90 minutes or more, so there is nobody to compare with. The gap is left out of the score rather than assumed to be large.</Un></Panel>;
+  if (r.gap == null) return <Panel title="Replacement gap"><Un>{noCover(r)}, so there is nobody to compare with. The gap is left out of the score rather than assumed to be large.</Un></Panel>;
   const role = Object.values(cur().byId).filter(x => x.p.teamId === r.p.teamId && x.pos === r.pos && num(x.ips) && x.p.minutes >= 90).sort((a, b) => b.ips! - a.ips!);
   return <Panel title={`Replacement gap: ${sgn(r.gap)}`} sub={`Individual performance of everyone at ${r.t.name} in the same role`} note={`The gap compares against cover only (minutes-weighted average ${fmt(r.coverIps)}), not co-starters. It ignores youth players, role changes and signings.`}>
     {role.map(x => <Mb key={x.id} label={<span style={x === r ? { fontWeight: 700 } : undefined}>{sur(x.p)}</span>} r={fmt(x.ips)} sub={`${fmt(x.p.minutes)} min${x !== r && !r.cover.includes(x) ? ', co-starter' : ''}`}><Bar v={x.ips} c={x === r ? 'var(--ris)' : 'var(--p0)'} /></Mb>)}</Panel>;

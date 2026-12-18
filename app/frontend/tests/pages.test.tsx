@@ -47,6 +47,25 @@ describe('every page draws without errors', () => {
   it('an unknown address, player or club says so', async () => { for (const p of ['/nothing', '/player/nobody', '/player/constructor', '/clubs/XXX', '/fan/nothing', '/rankings/XX']) { const main = await open('#' + p); expect([p, main.textContent]).not.toEqual([p, expect.stringMatching(/could not be drawn/)]); cleanup(); } });
 });
 
+describe('settings that leave gaps', () => {
+  it('a player with no score under the current settings gets an explanation, and it recovers', async () => {
+    const id = DATA.players.find(p => p.name === 'Mohamed Bassam')!.id, main = await open(`#/player/${id}`);
+    act(() => update(() => { S.cfg.w = { ips: 0, tcs: 0, ris: 100 }; S.cfg.ris = { participation: 100, gap: 0, standout: 0 }; }));
+    healthy(main); expect(main.textContent).toMatch(/No score under these settings/);
+    expect(screen.getByRole('note').textContent).toMatch(/Resampling ranges still use the default rules/);
+    act(() => update(resetModel)); healthy(main); expect(main.textContent).toMatch(/Score anatomy/);
+  });
+  it('an ever-present player is told why there is no adjusted figure', async () => {
+    const main = await open(`#/player/${always}`);
+    expect(main.textContent).toMatch(/No adjusted figure/); expect(main.textContent).not.toMatch(/the adjusted figure is the one used/);
+  });
+  it('a fellow starter is not denied', async () => {
+    const r = Object.values(cur().byId).find(x => x.eligible && x.gap == null && DATA.players.some(p => p.id !== x.id && p.teamId === x.p.teamId && p.position === x.pos && p.minutes >= 90))!;
+    const main = await open(`#/player/${r.id}`);
+    expect(main.textContent).toMatch(/fellow starter/); expect(main.textContent).not.toMatch(/No same-role team-mate/);
+  });
+});
+
 describe('loading', () => {
   it('shows the demo notice on every page', async () => { for (const p of PAGES.slice(0, 3)) { await open('#' + p); expect(screen.getByRole('note').textContent).toMatch(/DEMO MODE/); cleanup(); } });
   it('falls back to the bundled data and says so when the API is down', async () => {

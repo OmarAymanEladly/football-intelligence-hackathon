@@ -53,5 +53,7 @@ describe('sessions', () => {
   it('do not continue on a different dataset', () => {
     const old = play.session('quiz')!.id, ds = demo(); ds.matches[0].hxg += 1; setDataset(ds);
     expect(play.session('quiz')!.id).not.toBe(old);
+    play.session('predict'); const thin = demo(); thin.matches[0].hxg += 1; thin.matches = [...thin.matches]; thin.playerMatches = {}; thin.players.forEach(p => { p.participation = null; }); setDataset(thin);
+    expect(play.session('predict')).toBeNull();
   });
 });

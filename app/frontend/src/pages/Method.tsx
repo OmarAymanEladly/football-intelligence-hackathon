@@ -13,10 +13,10 @@ import { BRAND, cohort, cur, DATA, isCustom, isDemo, normW, P, REPORT, resetMode
 import { toast } from '../model/toast.ts';
 
 const overlap = (x: Dim, y: Dim) => { const a = POS_KEYS.map(cohort).filter(c => c.length > 4).map(c => { const ok = c.filter(r => num(r[x]) && num(r[y])); return spearman(ok.map(r => r[x]!), ok.map(r => r[y]!)); }).filter(num); return a.length ? mean(a) : null; };
-const DIMENSIONS: [Dim, simple: string, tech: string][] = [
+const DIMENSIONS: [Dim, simple: string, tech?: string][] = [
   ['ips', 'How good is the player at their own job?', 'Weighted mean of positional percentiles over role metrics, shrunk by minutes.'],
-  ['tcs', 'How much of the team’s work runs through them?', '60% season share of team processes, 40% possession-adjusted rate of the same processes.'],
-  ['ris', 'How different is the team around them, and who could step in?', '55% adjusted participation, 30% replacement gap, 15% margin over own squad.']];
+  ['tcs', 'How much of the team’s work runs through them?'],
+  ['ris', 'How different is the team around them, and who could step in?']];
 
 const Step = ({ title, simple, tech }: { title: string; simple: ReactNode; tech: ReactNode }) => <div><b>{title}</b><div>{S.method === 'simple' ? simple : tech}</div></div>;
 const trad = (k: (typeof POS_KEYS)[number], sep: string) => POS[k].trad.map(m => lc(METRICS[m].label)).join(sep);
@@ -25,9 +25,10 @@ export function Method() {
   const simple = S.method === 'simple', pos = S.methodPos, C = POS[pos], v = DATA.validation, w = normW(S.cfg.w), here = useLocation(), at = new URLSearchParams(here.search).get('at');
   const r = [S.worked ? P(S.worked) : undefined, cohort(pos)[0]].find(x => x?.eligible && x.pos === pos);
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView(); }, [at, here.key]);
-  const rec = v.recovery, demo = isDemo(), c = S.cfg;
+  const rec = v.recovery, demo = isDemo(), c = S.cfg, parts = c.ris.participation + c.ris.gap + c.ris.standout, part = (x: number) => fmt(100 * x / parts);
+  const recipe: Partial<Record<Dim, string>> = { tcs: `${c.shareWeight}% season share of team processes, ${100 - c.shareWeight}% possession-adjusted rate of the same processes.`, ris: `${part(c.ris.participation)}% adjusted participation, ${part(c.ris.gap)}% replacement gap, ${part(c.ris.standout)}% margin over own squad.` };
   return <><div className="row w sb" style={{ alignItems: 'flex-end' }}><div><h1>How {BRAND} works</h1><p className="lede">{simple ? 'We look for the players their own clubs leaned on most: good at the job, carrying a large share of the work, and hard to cover for.' : 'A transparent composite index: positional percentiles, team process shares and an adjusted participation estimate, combined with visible weights.'}</p></div><Seg label="Level of detail" items={[['simple', 'Simple explanation'], ['tech', 'Technical explanation']]} value={S.method} onPick={m => update(() => { S.method = m; })} /></div>
-    <section className="sec" style={{ marginTop: 34 }}><div className="grid g3">{DIMENSIONS.map(([d, a, b]) => <div key={d} className="panel" style={{ borderTop: `5px solid ${DIM[d].c}` }}><h3>{DIM[d].n}</h3><p style={{ fontSize: 16, color: 'var(--ink)', marginTop: 8 }}>{simple ? a : b}</p><p className="small muted" style={{ marginTop: 10 }}>Counts for {fmt(w[d])}% of the score</p></div>)}</div>
+    <section className="sec" style={{ marginTop: 34 }}><div className="grid g3">{DIMENSIONS.map(([d, a, b]) => <div key={d} className="panel" style={{ borderTop: `5px solid ${DIM[d].c}` }}><h3>{DIM[d].n}</h3><p style={{ fontSize: 16, color: 'var(--ink)', marginTop: 8 }}>{simple ? a : recipe[d] ?? b}</p><p className="small muted" style={{ marginTop: 10 }}>Counts for {fmt(w[d])}% of the score</p></div>)}</div>
       <p style={{ marginTop: 20, maxWidth: '80ch' }}>{simple ? 'A striker with 12 of a club’s 25 goals can matter more to that club than one with 20 of 80 elsewhere: 48% of the goals against 25%. That shows reliance. It does not prove the first club would collapse without them.' : 'Individual output (IPS) is a rate compared with the league. Contribution (TCS) is volume compared with the team. Team-relative impact (RIS) compares the team with and without the player, and the player with the club’s alternatives. Keeping them apart is what lets the product separate quality from consequence.'}</p></section>
 
     <section className="sec"><div className="hd"><h2>From raw numbers to a score</h2></div><div className="panel steps">
@@ -122,7 +123,10 @@ function Connect() {
       S.loadMsg = { ok: true, title: `Loaded ${DATA.players.length} players and ${DATA.teams.length} clubs at tier ${DATA.maxTier}.`, lines: warnings.length ? [`${warnings.length} warning(s): ${warnings.slice(0, 4).join('; ')}`] : [] };
     });
   };
-  const back = async () => { await loadDataset(); update(() => { resetModel(); S.loadMsg = { ok: true, title: 'Original data restored.', lines: [] }; }); };
+  const back = async () => {
+    try { await loadDataset(); } catch { return update(() => { S.loadMsg = { ok: false, title: 'The original data could not be loaded. Your file is still in use.', lines: [] }; }); }
+    update(() => { resetModel(); S.loadMsg = { ok: true, title: 'Original data restored.', lines: [] }; });
+  };
   const m = S.loadMsg;
   return <Panel title="Connect a dataset" sub="Load a processed JSON file that follows contract v1.0. Scores, pages and games update together. The file stays in this browser tab." body="body stack">
     <label className="btn pri" style={{ justifySelf: 'start', cursor: 'pointer' }}>Choose JSON file<input type="file" accept=".json,application/json" className="sr" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f); }} /></label>

@@ -1,7 +1,7 @@
 /* Names, best and worst metrics, and the five evidence checks. */
 import { METRICS, num, POS, type Cell, type MetricCell, type Pos, type Row, type ViewPlayer, type Weights } from '../engine/index.ts';
 import { fmt, median } from './format.ts';
-import { cached, cohort, DATA, interval, tier, type LensId } from './store.ts';
+import { cur, cached, cohort, DATA, interval, tier, type LensId } from './store.ts';
 import type { Dim } from '../engine/index.ts';
 
 type Named = Pick<ViewPlayer, 'name'>;
@@ -40,6 +40,11 @@ export const metricName = (k: string) => METRICS[k].label;
 
 export interface Check { ok: boolean; t: string; need?: string }
 export interface Evidence { n: number; checks: Check[]; level: 'Strong' | 'Moderate' | 'Limited' }
+/** Why there is no replacement gap: no team-mate in the role at all, or only players who start beside them. */
+export function noCover(r: Row) {
+  const beside = Object.values(cur().byId).filter(x => x.id !== r.id && x.pos === r.pos && x.p.teamId === r.p.teamId && x.p.minutes >= 90 && num(x.ips)).map(x => sur(x.p));
+  return beside.length ? `${beside.join(' and ')} also ${beside.length > 1 ? 'play' : 'plays'} this role, but as ${beside.length > 1 ? 'fellow starters' : 'a fellow starter'}, not as cover` : 'No same-role team-mate played 90 minutes or more';
+}
 /** Evidence quality: five plain checks, not a probability. */
 export function evidence(r: Row, w?: Weights): Evidence {
   const c: Check[] = [], pt = r.p.participation;
@@ -48,7 +53,7 @@ export function evidence(r: Row, w?: Weights): Evidence {
   if (pt ? num(pt.offMin) : tier() === 'A') c.push({ ok: num(pt?.offMin) && pt.offMin >= 360, t: pt ? `${fmt(pt.offMin)} club minutes without them to compare against` : 'No participation estimate', need: '360 or more' });
   else if (pt ? num(pt.nWithout) : tier() === 'B') c.push({ ok: num(pt?.nWithout) && pt.nWithout >= 4, t: pt ? `${pt.nWithout} matches without them to compare against` : 'No participation estimate', need: '4 or more' });
   else c.push({ ok: false, t: 'No match-level data, so participation cannot be tested', need: 'match records' });
-  c.push({ ok: r.gap != null, t: r.gap != null ? `${r.cover.length} same-role team-mate${r.cover.length > 1 ? 's' : ''} to compare with` : 'No same-role team-mate with 90+ minutes', need: 'at least one' });
+  c.push({ ok: r.gap != null, t: r.gap != null ? `${r.cover.length} same-role team-mate${r.cover.length > 1 ? 's' : ''} to compare with` : noCover(r), need: 'at least one' });
   const iv = interval(r, w);
   c.push({ ok: !!iv && iv.hi - iv.lo <= 26, t: iv ? `80% resampling range spans ${fmt(iv.hi - iv.lo, 0)} points` : 'No resampling range available', need: '26 points or less' });
   const n = c.filter(x => x.ok).length;
