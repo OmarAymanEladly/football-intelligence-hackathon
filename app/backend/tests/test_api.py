@@ -1,10 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from main import app
 from tacticly_api import api, store
-from tacticly_api.config import with_driver
+from tacticly_api.config import get_settings, with_driver
 from tacticly_api.db import admin_engine
 
 from .test_store import same
@@ -93,6 +94,34 @@ def test_database_down_says_so_without_details(client, monkeypatch):
     r = client.get("/api/dataset")
     assert r.status_code == 503 and r.json() == {"detail": "The database is not available"}
     assert r.headers["cache-control"] == "no-store" and r.headers["access-control-allow-origin"] == "*"
+
+
+def test_every_failure_has_the_same_headers(client, monkeypatch):
+    def broken(error):
+        def engine():
+            raise error
+
+        monkeypatch.setattr(api, "api_engine", engine)
+        return client.get("/api/dataset")
+
+    for error, status in ((PoolTimeout("busy"), 503), (RuntimeError("secret"), 500)):
+        r = broken(error)
+        assert r.status_code == status and "secret" not in r.text
+        assert r.headers["cache-control"] == "no-store" and r.headers["access-control-allow-origin"] == "*"
+
+
+def test_null_characters(client):
+    assert client.get("/api/players/%00").status_code == 404
+    assert client.get("/api/players?name=%00").status_code == 422
+
+
+def test_a_missing_address_is_named_without_repeating_values(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)  # no .env file here
+    monkeypatch.delenv("DATABASE_URL")
+    monkeypatch.setenv("DATABASE_URL_UNPOOLED", "postgresql://u:secret@h/d")
+    with pytest.raises(RuntimeError) as error:
+        get_settings.__wrapped__()
+    assert "DATABASE_URL is not set" in str(error.value) and "secret" not in str(error.value)
 
 
 def test_addresses_use_the_installed_driver():

@@ -5,7 +5,7 @@ import json
 import math
 from typing import Any
 
-from .records import PLAYER_MATCH, SHOT, is_number
+from .records import EXACT, PLAYER_MATCH, SHOT, is_number
 
 
 class InvalidDataset(ValueError):
@@ -25,14 +25,68 @@ def _finite(text: str) -> float:
     return value
 
 
+def _whole(text: str) -> int:
+    value = int(text)
+    if abs(value) > EXACT:
+        raise ValueError(f"{text[:30]} is too large to keep exactly")
+    return value
+
+
 def parse(text: str) -> Any:
     try:
-        raw = json.loads(text, parse_constant=_reject_constant, parse_float=_finite)
+        raw = json.loads(text, parse_constant=_reject_constant, parse_float=_finite, parse_int=_whole)
+        json.dumps(raw, ensure_ascii=False).encode()  # fails on broken characters, which Postgres refuses
     except (ValueError, RecursionError) as error:
         raise InvalidDataset([f"The file is not valid JSON: {error}"]) from error
     if "\\u0000" in text or "\x00" in text:
         raise InvalidDataset(["The file contains a null character, which Postgres cannot store"])
     return raw
+
+
+def _shapes(raw: dict[str, Any], errors: list[str]) -> None:
+    """The website reads these without checking them again. Every one of them may be missing or null."""
+
+    def part(owner: Any, key: str, kind: type, where: str) -> Any:
+        value = owner.get(key) if isinstance(owner, dict) else None
+        if value is None or isinstance(value, kind):
+            return value
+        errors.append(f"{where}: {key} must be {'an object' if kind is dict else 'a list' if kind is list else 'text'}")
+        return None
+
+    def each(key: str) -> list[Any]:
+        return raw[key] if isinstance(raw.get(key), list) else []
+
+    for key in ("source", "label", "notice", "season", "competition", "format"):
+        part(raw.get("meta"), key, str, "meta")
+    for key in ("splitHalf", "recovery"):
+        part(raw.get("validation"), key, dict, "validation")
+    for i, team in enumerate(each("teams")):
+        where = f"team {i + 1}"
+        part(team, "totals", dict, where)
+        part(team, "official", dict, where)
+        colours = part(team, "colors", list, where) or []
+        if not all(isinstance(c, str) for c in colours):
+            errors.append(f"{where}: colors must be text")
+    for i, player in enumerate(each("players")):
+        where = f"player {i + 1}"
+        part(player, "stats", dict, where)
+        participation = part(player, "participation", dict, where)
+        bootstrap = part(player, "bootstrap", dict, where)
+        for level in ("segment", "match"):
+            part(participation, level, dict, f"{where} participation")
+            draws = part(bootstrap, level, dict, f"{where} bootstrap")
+            if draws is None:
+                continue
+            lists = [draws.get(k) for k in ("ips", "tcs", "ris")]
+            if not all(isinstance(x, list) and all(v is None or is_number(v) for v in x) for x in lists):
+                errors.append(f"{where}: bootstrap {level} needs ips, tcs and ris as lists of numbers")
+            elif len({len(x) for x in lists}) > 1:  # type: ignore[arg-type]
+                errors.append(f"{where}: bootstrap {level} has lists of different lengths")
+    for i, match in enumerate(each("matches")):
+        for key in ("md", "hg", "ag", "hxg", "axg"):
+            value = match.get(key) if isinstance(match, dict) else None
+            if value is not None and not is_number(value):
+                errors.append(f"match {i}: {key} must be a number")
 
 
 def check(raw: Any) -> None:
@@ -68,6 +122,7 @@ def check(raw: Any) -> None:
     for key in ("meta", "validation", "playerMatches"):
         if raw.get(key) is not None and not isinstance(raw[key], dict):
             errors.append(f"{key} must be an object")
+    _shapes(raw, errors)
     teams = ids(records("teams", required=True), "team")
     player_rows = records("players", required=True)
     players = ids(player_rows, "player")

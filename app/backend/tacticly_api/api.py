@@ -8,6 +8,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy import Connection, RowMapping
 from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from . import store
 from .db import api_engine
@@ -16,6 +17,7 @@ log = logging.getLogger("tacticly")
 
 # The CDN keeps an answer for five minutes, then serves it once more while it fetches a new one.
 CACHE = {"Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600"}
+NO_NULL = r"^[^\x00]*$"  # Postgres text cannot hold a null character
 
 app = FastAPI(title="Tacticly API", version="1.0.0", docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
 
@@ -24,7 +26,11 @@ app = FastAPI(title="Tacticly API", version="1.0.0", docs_url="/api/docs", opena
 async def common_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     """Public, read-only data, so any site may read it. Sent on every answer, even without an Origin header: the CDN may
     store that answer and hand it to a browser later."""
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        log.exception("Request failed")
+        response = JSONResponse({"detail": "Something went wrong on the server"}, 500)
     response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers.setdefault("Cache-Control", "no-store")
     return response
@@ -35,6 +41,11 @@ def database_unavailable(_: Request, error: DBAPIError) -> JSONResponse:
     log.error("Database error: %s", type(error.orig).__name__ if error.orig else type(error).__name__)
     down = isinstance(error, OperationalError)
     return JSONResponse({"detail": "The database is not available" if down else "The database could not answer"}, 503)
+
+
+@app.exception_handler(PoolTimeout)
+def too_busy(_: Request, __: PoolTimeout) -> JSONResponse:
+    return JSONResponse({"detail": "The database is busy, try again"}, 503)
 
 
 def snapshot() -> Iterator[Connection]:
@@ -84,16 +95,16 @@ def teams(db: Db, current: Loaded) -> Response:
 def players(
     db: Db,
     current: Loaded,
-    club: Annotated[str | None, Query(description="Club id, such as ZAM", max_length=40)] = None,
+    club: Annotated[str | None, Query(description="Club id, such as ZAM", max_length=40, pattern=NO_NULL)] = None,
     position: Literal["GK", "FB", "CB", "DM", "AM", "FW"] | None = None,
-    name: Annotated[str | None, Query(description="Part of a name", max_length=80)] = None,
+    name: Annotated[str | None, Query(description="Part of a name", max_length=80, pattern=NO_NULL)] = None,
 ) -> Response:
     return answer(store.find_players(db, current["id"], club, position, name))
 
 
 @app.get("/api/players/{player_id}")
 def player(db: Db, current: Loaded, player_id: str) -> Response:
-    found = store.read_player(db, current["id"], player_id)
+    found = None if "\x00" in player_id else store.read_player(db, current["id"], player_id)
     if found is None:
         raise HTTPException(404, "No such player")
     return answer(found)

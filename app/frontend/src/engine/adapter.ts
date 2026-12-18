@@ -17,12 +17,30 @@ export const TIERS: Record<Tier, { name: string; d: string }> = {
 
 export interface Report { errors: string[]; warnings: string[]; ds?: Dataset; impossible: string[]; coverage: Record<string, number> }
 
+const isObject = (v: unknown) => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Shapes the pages rely on. Anything here may be missing or null, but not something else. */
+function checkShapes(ds: Dataset, errors: string[]) {
+  const object = (v: unknown, what: string) => { if (v != null && !isObject(v)) errors.push(what + ' must be an object'); };
+  for (const k of ['source', 'label', 'notice', 'season', 'competition', 'format'] as const) if (ds.meta[k] != null && typeof ds.meta[k] !== 'string') errors.push(`meta: ${k} must be text`);
+  ds.teams.forEach((t, i) => { if (!isObject(t)) { errors.push(`team ${i + 1} must be an object`); return; } object(t.totals, `team ${i + 1}: totals`); if (t.colors != null && !(Array.isArray(t.colors) && t.colors.every(c => typeof c === 'string'))) errors.push(`team ${i + 1}: colors must be a list of text`); });
+  ds.players.forEach((p, i) => {
+    const who = `player ${i + 1}`;
+    if (!isObject(p)) { errors.push(who + ' must be an object'); return; }
+    object(p.stats, who + ': stats'); object(p.participation, who + ': participation'); object(p.bootstrap, who + ': bootstrap');
+    for (const level of ['segment', 'match'] as const) { const d = p.bootstrap?.[level]; if (d != null && !(['ips', 'tcs', 'ris'] as const).every(k => Array.isArray(d[k]) && d[k].length === d.ips.length)) errors.push(`${who}: bootstrap ${level} needs ips, tcs and ris lists of one length`); }
+  });
+  if (ds.matches != null && !Array.isArray(ds.matches)) errors.push('matches must be a list');
+  else ds.matches?.forEach((m, i) => { if (!isObject(m) || (['md', 'hg', 'ag', 'hxg', 'axg'] as const).some(k => m[k] != null && !num(m[k]))) errors.push(`match ${i} needs numbers for the round, goals and xG`); });
+}
+
 export function normalise(raw: unknown): Report {
   const ds = JSON.parse(JSON.stringify(raw ?? {})) as Dataset, errors: string[] = [], warnings: string[] = [], impossible: string[] = [];
   const rejected = (): Report => ({ errors, warnings, impossible, coverage: {} });
   ds.meta = { ...{ source: 'unknown', label: 'Unnamed dataset' }, ...ds.meta };
   if (!Array.isArray(ds.teams) || !ds.teams.length) errors.push('teams is missing or empty');
   if (!Array.isArray(ds.players) || !ds.players.length) errors.push('players is missing or empty');
+  if (errors.length) return rejected();
+  checkShapes(ds, errors);
   if (errors.length) return rejected();
 
   const tid = new Set<string>(), pid = new Set<string>();

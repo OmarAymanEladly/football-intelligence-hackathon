@@ -18,7 +18,8 @@ ROOT = Path(__file__).parents[1]
 SERVER = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://tacticly:tacticly@127.0.0.1:5433/tacticly"))
 TEST_URL = SERVER.set(database="tacticly_test")
 os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False).replace("postgresql+psycopg", "postgresql")
-os.environ.pop("DATABASE_URL_UNPOOLED", None)
+# Set, not removed: a .env file may hold the live address, and the environment wins over the file.
+os.environ["DATABASE_URL_UNPOOLED"] = os.environ["DATABASE_URL"]
 
 DEMO_FILE = ROOT / "data" / "demo-dataset.json"
 DEMO = json.loads(DEMO_FILE.read_text(encoding="utf-8"))
@@ -26,14 +27,16 @@ DEMO = json.loads(DEMO_FILE.read_text(encoding="utf-8"))
 
 @pytest.fixture(scope="session", autouse=True)
 def database():
+    from tacticly_api.db import admin_engine, api_engine
+
+    for engine in (admin_engine(), api_engine()):
+        assert engine.url.database == "tacticly_test", "The tests delete data and must only use their own database"
     server = create_engine(SERVER, isolation_level="AUTOCOMMIT", poolclass=NullPool)
     with server.connect() as c:
         c.execute(text("DROP DATABASE IF EXISTS tacticly_test WITH (FORCE)"))
         c.execute(text("CREATE DATABASE tacticly_test"))
     command.upgrade(Config(ROOT / "alembic.ini"), "head")
     yield
-    from tacticly_api.db import api_engine
-
     api_engine().dispose()
     with server.connect() as c:
         c.execute(text("DROP DATABASE tacticly_test WITH (FORCE)"))

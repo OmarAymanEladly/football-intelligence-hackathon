@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy.exc import DBAPIError
 
 from .db import admin_engine
-from .store import current, replace_dataset
+from .store import current, lock, replace_dataset
 from .validate import InvalidDataset, check, parse
 
 
@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
             print("The file is valid.")
             return 0
         with admin_engine().begin() as connection:
+            lock(connection)  # before looking, or a load that is still running would not be seen
             if args.if_empty and current(connection) is not None:
                 print("A dataset is already loaded. Nothing changed.")
                 return 0

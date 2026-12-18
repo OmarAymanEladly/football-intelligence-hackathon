@@ -1,5 +1,6 @@
 import copy
 import json
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from alembic import command
@@ -80,6 +81,15 @@ BROKEN = {
     "shot of an unknown player": lambda d: d["shots"][0].__setitem__(0, "x"),
     "shot with text": lambda d: d["shots"][0].__setitem__(3, "far"),
     "meta is a list": lambda d: d.update(meta=[]),
+    "notice is a number": lambda d: d["meta"].update(notice=5),
+    "stats is text": lambda d: d["players"][0].update(stats="x"),
+    "totals is a number": lambda d: d["teams"][0].update(totals=5),
+    "colour is a number": lambda d: d["teams"][0].update(colors=[1]),
+    "round is text": lambda d: d["matches"][0].update(md="one"),
+    "draws without scores": lambda d: d["players"][0].update(bootstrap={"segment": {"a": 1}}),
+    "draws of different lengths": lambda d: d["players"][0].update(
+        bootstrap={"match": {"ips": [1], "tcs": [1, 2], "ris": [1]}}
+    ),
 }
 
 
@@ -91,7 +101,7 @@ def test_broken_data_is_refused(small, name):
         check(small)
 
 
-@pytest.mark.parametrize("body", ["", "{", "[]", "null", '{"teams": NaN}', '{"a": 1e999}', '{"a": "\\u0000"}'])
+@pytest.mark.parametrize("body", ["", "{", "[]", "null", '{"teams": NaN}', '{"a": 1e999}', '{"a": "\\u0000"}', '{"a": "\\ud800"}', '{"a": 99999999999999999999}'])
 def test_text_that_is_not_a_dataset(body):
     with pytest.raises(InvalidDataset):
         check(parse(body))
@@ -121,6 +131,20 @@ def test_command_loads_and_a_bad_file_changes_nothing(clean, tmp_path, small, ca
     assert import_dataset.main([str(bad), "--if-empty"]) == 0
     with admin_engine().connect() as c:
         assert (counts(c), c.scalar(select(Dataset.id))) == before
+
+
+def test_if_empty_waits_for_a_load_that_is_still_running(clean, small, tmp_path):
+    file = tmp_path / "small.json"
+    file.write_text(json.dumps(small), encoding="utf-8")
+    with ThreadPoolExecutor(1) as pool:
+        with admin_engine().begin() as c:
+            store.replace_dataset(c, {**small, "meta": {"label": "First"}})
+            second = pool.submit(import_dataset.main, [str(file), "--if-empty"])
+            with pytest.raises(TimeoutError):
+                second.result(timeout=0.7)
+        assert second.result(timeout=10) == 0
+    with admin_engine().connect() as c:
+        assert store.read_dataset(c, store.current(c))["meta"]["label"] == "First"
 
 
 def test_a_failure_while_writing_changes_nothing(clean, small, monkeypatch):
