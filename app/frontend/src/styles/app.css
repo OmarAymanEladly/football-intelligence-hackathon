@@ -411,3 +411,5 @@ header.top .search input,.drawer .search input{padding:0 16px}header.top #pts,.p
 @media(max-width:680px){.hero .pitch:not(.xi){background:radial-gradient(ellipse at 50% 50%,#ffffff12,transparent 62%),repeating-linear-gradient(180deg,#103323 0 7.6923%,#0D2B1E 7.6923% 15.3846%),#0D2A1D}}
 /* Discovery Chart/Table switch: when it spans the row, the two buttons share it */
 .filters>.seg{display:flex}.filters>.seg>*{flex:1 1 0;justify-content:center;text-align:center}
+/* a selected switch button keeps its text colour on hover */
+.seg [aria-pressed=true]:hover,.seg [aria-current]:hover{color:var(--on-accent)}
