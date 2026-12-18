@@ -1,0 +1,26 @@
+{
+ "note": "official = final 2025-26 position, known only for the ten clubs collected on the streamlit-app branch. Colours of the other eleven clubs were read from their logos.",
+ "clubs": [
+  {"id":"ZAM","name":"Zamalek","colors":["#FFFFFF","#D31420"],"official":{"position":1,"points":56,"w":17,"d":5,"l":4,"matches":26,"group":"championship"}},
+  {"id":"PYR","name":"Pyramids","colors":["#12284C","#6EC1E4"],"official":{"position":2,"points":54,"w":16,"d":6,"l":4,"matches":26,"group":"championship"}},
+  {"id":"AHL","name":"Al Ahly","colors":["#CC0000","#F3D27A"],"official":{"position":3,"points":53,"w":15,"d":8,"l":3,"matches":26,"group":"championship"}},
+  {"id":"CER","name":"Ceramica Cleopatra","colors":["#880000","#FFFFFF"],"official":{"position":4,"points":44,"w":12,"d":8,"l":6,"matches":26,"group":"championship"}},
+  {"id":"MAS","name":"Al Masry","colors":["#00924F","#FFFFFF"],"official":{"position":5,"points":40,"w":10,"d":10,"l":6,"matches":26,"group":"championship"}},
+  {"id":"ENP","name":"ENPPI","colors":["#1D4FA0","#F7C948"],"official":{"position":6,"points":36,"w":8,"d":12,"l":6,"matches":26,"group":"championship"}},
+  {"id":"SMO","name":"Smouha","colors":["#011AD3","#FFFFFF"],"official":{"position":7,"points":31,"w":8,"d":7,"l":11,"matches":26,"group":"championship"}},
+  {"id":"WAD","name":"Wadi Degla","colors":["#F7D708","#000000"],"official":{"position":8,"points":53,"w":13,"d":14,"l":6,"matches":33,"group":"relegation"}},
+  {"id":"ZED","name":"ZED","colors":["#111111","#FFFFFF"],"official":{"position":9,"points":49,"w":12,"d":13,"l":8,"matches":33,"group":"relegation"}},
+  {"id":"NBE","name":"National Bank of Egypt","colors":["#0B6B3A","#F58220"],"official":{"position":10,"points":48,"w":11,"d":15,"l":7,"matches":33,"group":"relegation"}},
+  {"id":"ARC","name":"Arab Contractors","colors":["#1010B0","#F0E030"]},
+  {"id":"GOU","name":"El Gouna","colors":["#D05030","#103050"]},
+  {"id":"GHA","name":"Ghazl El Mahalla","colors":["#00B8F0","#101070"]},
+  {"id":"HAR","name":"Haras El Hodoud","colors":["#B01030","#FFFFFF"]},
+  {"id":"ISM","name":"Ismaily","colors":["#1030B0","#F7D010"]},
+  {"id":"ITT","name":"Al Ittihad Alexandria","colors":["#107010","#FFFFFF"]},
+  {"id":"KAH","name":"Kahraba Ismailia","colors":["#101010","#F7B010"]},
+  {"id":"MOD","name":"Modern Sport","colors":["#109030","#FFFFFF"]},
+  {"id":"PET","name":"Petrojet","colors":["#305090","#D03030"]},
+  {"id":"PHA","name":"Pharco","colors":["#F7A010","#FFFFFF"]},
+  {"id":"TAL","name":"Talaea El Gaish","colors":["#F0E010","#107010"]}
+ ]
+}
