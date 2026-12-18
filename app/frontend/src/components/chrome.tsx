@@ -11,7 +11,7 @@ import { toast, useToast } from '../model/toast.ts';
 import { useDialog, useStrip } from './screen.ts';
 import { Avatar, Crest } from './ui.tsx';
 
-const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/DM', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], null, ['lab', 'Model lab'], ['method', 'Method'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
+const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/GK', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], null, ['lab', 'Model lab'], ['method', 'Method'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
 
 /** Where the numbers come from and which settings are active. Sits in the footer of every page. */
 function Status() {

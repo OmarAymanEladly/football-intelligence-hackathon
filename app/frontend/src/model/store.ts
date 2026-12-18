@@ -35,12 +35,12 @@ const prefs = Store.get<{ theme?: string }>('prefs', {});
 export const S = {
   cfg: clone(DEFAULT_CFG), preset: 'default' as PresetId | null, tier: null as Tier | null,
   theme: (prefs.theme === 'light' ? 'light' : 'dark') as 'light' | 'dark', analyst: true,
-  homePos: 'FW' as Pos, ctxPos: 'FW' as Pos,
+  homePos: 'GK' as Pos, ctxPos: 'GK' as Pos,
   rk: { all: false, lens: 'cpis' as LensId, sort: 'cpis', dir: -1, club: '', q: '', min: 0, evidence: '', metric: '', mpct: 0 },
   cmp: [] as string[], cmpRaw: false, saved: Store.get<string[][]>('saved', []),
   disc: { pos: '' as Pos | '', club: '', cat: '' as ClassId | '', sel: null as string | null, table: false },
   cls: { ...DEFAULT_CLS },
-  labPos: 'DM' as Pos, labOpen: false, method: 'tech' as 'simple' | 'tech', methodPos: 'DM' as Pos, worked: null as string | null,
+  labPos: 'GK' as Pos, labOpen: false, method: 'tech' as 'simple' | 'tech', methodPos: 'GK' as Pos, worked: null as string | null,
   clubAudience: 'coach' as 'coach' | 'director' | 'scout', histAll: false,
   origin: 'api' as Origin, loadMsg: null as LoadMessage | null
 };

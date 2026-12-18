@@ -26,7 +26,7 @@ class PageBoundary extends Component<{ children: ReactNode; retry: string }, { e
   }
 }
 
-const RankingsPage = () => { const { pos } = useParams(); return <Rankings pos={pos && Object.hasOwn(POS, pos) ? pos as Pos : 'DM'} />; };
+const RankingsPage = () => { const { pos } = useParams(); return <Rankings pos={pos && Object.hasOwn(POS, pos) ? pos as Pos : 'GK'} />; };
 const PlayerPage = () => <Player id={useParams().id!} />;
 const ComparePage = () => { const { ids } = useParams(); return <Compare ids={ids ? ids.split(',') : S.cmp} />; };
 const ClubsPage = () => <Clubs id={useParams().id} />;

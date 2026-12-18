@@ -378,3 +378,10 @@ a.wcard:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}.wcard b{di
 .ic.theme{padding:0;width:36px}
 @media(max-width:1060px),(pointer:coarse){.ic.theme{width:44px}}
 @media(max-width:350px){.dhd .bw{display:none}}
+
+/* secondary buttons: a lime-tinted fill with a lime edge, so they read as buttons in both themes */
+.btn:not(.pri){background:color-mix(in srgb,var(--volt) 26%,var(--raise));color:var(--ink);box-shadow:inset 0 -2px 0 var(--glow)}
+.btn:not(.pri):hover{background:color-mix(in srgb,var(--volt) 40%,var(--raise))}
+:root[data-theme=light] .btn:not(.pri){background:color-mix(in srgb,var(--volt) 45%,var(--raise))}
+:root[data-theme=light] .btn:not(.pri):hover{background:color-mix(in srgb,var(--volt) 70%,var(--raise))}
+.btn:not(.pri):disabled{background:var(--raise);box-shadow:none}
