@@ -33,11 +33,11 @@ function healthy(main: Element) {
 
 setDataset(demo());
 const leaders = POS_KEYS.map(k => cur().leaders[k]!.id), fw = cur().ranks.FW.slice(0, 3).map(r => r.id), zero = DATA.players.find(p => !p.minutes)!.id, always = DATA.players.find(p => p.participation?.segment?.adj === null)!.id;
-const PAGES = ['/', ...POS_KEYS.map(k => `/rankings/${k}`), ...[...leaders, zero, always].map(id => `/player/${id}`), '/compare', `/compare/${fw.join()}`, '/discover', '/clubs', '/clubs/ZAM', '/lab', '/method', '/fan', '/fan/daily', '/fan/guess', '/fan/higher-lower', '/fan/quiz', '/fan/predict', '/fan/xi'];
+const PAGES = ['/', ...POS_KEYS.map(k => `/rankings/${k}`), ...[...leaders, zero, always].map(id => `/player/${id}`), '/compare', `/compare/${fw.join()}`, '/discover', '/clubs', '/clubs/ZAM', '/lab', '/fan', '/fan/daily', '/fan/guess', '/fan/higher-lower', '/fan/quiz', '/fan/predict', '/fan/xi'];
 
 describe('every page draws without errors', () => {
   for (const tier of ['A', 'B', 'C'] as const) it.each(PAGES)(`tier ${tier}: %s`, async hash => healthy(await open('#' + hash, demo(), tier === 'A' ? null : tier)));
-  it('analyst mode', async () => { S.analyst = true; S.method = 'tech'; try { for (const p of ['/', `/player/${leaders[5]}`, '/method', '/lab']) { healthy(await open('#' + p)); cleanup(); } } finally { S.analyst = false; S.method = 'simple'; } });
+  it('analyst mode', async () => { S.analyst = true; try { for (const p of ['/', `/player/${leaders[5]}`, '/lab']) { healthy(await open('#' + p)); cleanup(); } } finally { S.analyst = false; } });
   it('every club', async () => { for (const t of DATA.teams) { healthy(await open(`#/clubs/${t.id}`)); cleanup(); } }, 60_000);
   it('a dataset with two clubs', async () => {
     const ds = demo(), keep = new Set(['ZAM', 'AHL']);

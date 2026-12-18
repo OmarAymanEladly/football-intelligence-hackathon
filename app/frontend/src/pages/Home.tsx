@@ -19,7 +19,7 @@ export function Home() {
     <div className="hero"><div className="pitch"><PitchLines /><PitchLines upright />{POS_KEYS.map(k => <Node key={k} k={k} r={R.leaders[k]} on={sel?.pos === k} />)}</div>
       <div className="panel why">{sel ? <WhyPanel r={sel} /> : null}</div></div>
     <div className="row w sb" style={{ marginTop: 14, fontSize: 14, color: 'var(--ink2)' }}><span>{fmt(el)} eligible players from {DATA.teams.length} clubs{nMatches ? ` across ${nMatches} matches` : ''}. Eligible means {S.cfg.elig.mode === 'share' ? `at least ${S.cfg.elig.value}% of the club’s minutes` : `at least ${fmt(S.cfg.elig.value)} minutes`}.</span>
-      <span>The six change with the <Link to="/lab">model weights and eligibility rule</Link>.</span></div>
+      <span>The six change with the model weights and eligibility rule.</span></div>
     <section className="sec"><div className="hd"><div><h2>Featured rankings: top ten by role</h2><p>The ten highest contextual impact scores are on the right, next to where conventional statistics put the same players. The lines that climb are players the headline numbers miss.</p></div></div>
       <PosSeg value={S.ctxPos} onPick={p => update(() => { S.ctxPos = p; })} /><ContextBlock pos={S.ctxPos} /></section>
     <AnalystSix R={R} />
@@ -65,5 +65,5 @@ function AnalystSix({ R }: { R: Scored }) {
         return <tr key={r.id} className="hov"><td className="small muted c12">{POS[r.pos].name}</td><td className="c12"><Who r={r} size={34} /></td><td className="n c3" data-l="Impact"><b>{fmt(r.cpis, 1)}</b></td><td className="n c3" data-l="IPS" style={{ color: 'var(--ips)' }}>{fmt(r.ips, 1)}</td><td className="n c3" data-l="TCS" style={{ color: 'var(--tcs)' }}>{fmt(r.tcs, 1)}</td><td className="n c3" data-l="RIS" style={{ color: 'var(--ris)' }}>{fmt(r.ris, 1)}</td>
           <td className="n c3" data-l="80% range">{iv ? `${fmt(iv.lo)}–${fmt(iv.hi)}` : 'n/a'}</td><td data-l="Margin" className={`n c3 ${num(gap) && gap < 5 ? 'down' : ''}`}>{num(gap) ? `+${fmt(gap, 1)}` : 'n/a'}</td><td className="n c3" data-l="Mix lead">{fmt(st.top1)}%</td><td className="n c3" data-l="P(#1)">{f ? `${fmt(f.top1)}%` : 'n/a'}</td><td className="c12"><Evi r={r} /></td></tr>;
       })}</tbody></table></div>
-      <p className="note">A red margin is under 5 points: treat that pick as a near tie. Figures update with the Model lab settings.{isDemo() ? ' Resampling is run on synthetic matches.' : ''}</p></div></section>;
+      <p className="note">A red margin is under 5 points: treat that pick as a near tie.{isDemo() ? ' Resampling is run on synthetic matches.' : ''}</p></div></section>;
 }

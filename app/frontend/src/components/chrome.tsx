@@ -11,7 +11,7 @@ import { toast, useToast } from '../model/toast.ts';
 import { useDialog, useStrip } from './screen.ts';
 import { Avatar, Crest } from './ui.tsx';
 
-const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/GK', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], null, ['lab', 'Model lab'], ['method', 'Method'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
+const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/GK', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
 
 /** Where the numbers come from and which settings are active. Sits in the footer of every page. */
 function Status() {
@@ -21,8 +21,7 @@ function Status() {
     {S.origin === 'backup' ? <span><b>Backup data</b>: live data could not be loaded, so this is the copy that ships with the site.</span> : null}
     {isCustom() ? <span>Custom model, {fmt(w.ips)} / {fmt(w.tcs)} / {fmt(w.ris)}. <button className="link" onClick={() => { update(resetModel); toast('Default model restored'); }}>Restore default model</button></span> : null}
     {resamplingOutdated() ? <span>Resampling ranges still use the default rules.</span> : null}
-    {tier() !== 'A' || DATA.maxTier !== 'A' ? <span>Data tier {tier()}: {TIERS[tier()].name.toLowerCase()}. {S.tier ? <button className="link" onClick={() => { update(() => { S.tier = null; }); toast('Full data restored'); }}>Restore full data</button> : null}</span> : null}
-    <Link to="/method?at=data">Data status</Link></p>;
+    {tier() !== 'A' || DATA.maxTier !== 'A' ? <span>Data tier {tier()}: {TIERS[tier()].name.toLowerCase()}. {S.tier ? <button className="link" onClick={() => { update(() => { S.tier = null; }); toast('Full data restored'); }}>Restore full data</button> : null}</span> : null}</p>;
 }
 
 /** Players and clubs by name. `shortcut` lets the / key jump to it; only the header copy takes it. */

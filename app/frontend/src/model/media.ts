@@ -21,8 +21,6 @@ export const photoOf = (r: Pick<Row, 'p' | 't' | 'id'>) => {
   const own = Object.hasOwn(players, r.id) && norm(players[r.id][0]) === norm(r.p.name) ? r.id : byName.get(norm(r.p.name) + '|' + clubKey(r.t));
   return own ? playerPhoto(own) : null;
 };
-export const photoCount = Object.keys(players).length;
-export const clubCount = Object.keys(clubs).length;
 
 const lum = (h: string) => {
   const n = parseInt(h.slice(1), 16), f = (v: number) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };

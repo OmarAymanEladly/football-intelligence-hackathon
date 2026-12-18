@@ -385,3 +385,8 @@ a.wcard:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}.wcard b{di
 :root[data-theme=light] .btn:not(.pri){background:color-mix(in srgb,var(--volt) 45%,var(--raise))}
 :root[data-theme=light] .btn:not(.pri):hover{background:color-mix(in srgb,var(--volt) 70%,var(--raise))}
 .btn:not(.pri):disabled{background:var(--raise);box-shadow:none}
+
+/* header and menu controls: pills, and a circle for the theme button */
+header.top .search input,.drawer .search input,header.top .ic,.drawer .ic,.ptbox,.menu{border-radius:999px}
+header.top .search input,.drawer .search input{padding:0 16px}header.top #pts,.ptbox{padding:0 12px}
+.drop{border-radius:14px}

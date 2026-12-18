@@ -40,7 +40,7 @@ export const S = {
   cmp: [] as string[], cmpRaw: false, saved: Store.get<string[][]>('saved', []),
   disc: { pos: '' as Pos | '', club: '', cat: '' as ClassId | '', sel: null as string | null, table: false },
   cls: { ...DEFAULT_CLS },
-  labPos: 'GK' as Pos, labOpen: false, method: 'tech' as 'simple' | 'tech', methodPos: 'GK' as Pos, worked: null as string | null,
+  labPos: 'GK' as Pos, labOpen: false,
   clubAudience: 'coach' as 'coach' | 'director' | 'scout', histAll: false,
   origin: 'api' as Origin, loadMsg: null as LoadMessage | null
 };
@@ -63,7 +63,7 @@ export function setDataset(raw: unknown): Report {
   const r = normalise(raw);
   if (r.errors.length || !r.ds) return r;
   REPORT = r; DATA = r.ds; version++; memo.clear();
-  S.tier = null; S.cmp = []; S.worked = null; S.disc.sel = null; S.disc.club = ''; S.rk.club = '';
+  S.tier = null; S.cmp = []; S.disc.sel = null; S.disc.club = ''; S.rk.club = '';
   return r;
 }
 

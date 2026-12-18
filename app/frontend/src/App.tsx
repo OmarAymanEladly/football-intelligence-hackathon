@@ -12,7 +12,6 @@ import { Discover } from './pages/Discover.tsx';
 import { Fan } from './pages/Fan.tsx';
 import { Home } from './pages/Home.tsx';
 import { Lab } from './pages/Lab.tsx';
-import { Method } from './pages/Method.tsx';
 import { Player } from './pages/Player.tsx';
 import { Rankings } from './pages/Rankings.tsx';
 
@@ -51,7 +50,6 @@ export function App() {
       <Route path="/discover" element={<Discover />} />
       <Route path="/clubs/:id?" element={<ClubsPage />} />
       <Route path="/lab" element={<Lab />} />
-      <Route path="/method" element={<Method />} />
       <Route path="/fan/:game?" element={<FanPage />} />
       <Route path="*" element={<Un>Page not found. <Link to="/">Go to the Final Six</Link></Un>} />
     </Routes></PageBoundary></div></main><Footer /><Tooltip /><Toast /></>;
