@@ -407,3 +407,5 @@ header.top .search input,.drawer .search input{padding:0 16px}header.top #pts,.p
 .pp-pop li[aria-disabled]{opacity:.45;cursor:default}.pp-pop li.pp-none{color:var(--ink2);cursor:default}
 .pp-rk{width:24px;flex:none;text-align:right;font:600 14px var(--disp);color:var(--ink2)}
 .un .pp{flex:none;width:min(100%,300px);justify-self:center}
+/* upright pitch: mowing stripes run across it, parallel to the goal lines */
+@media(max-width:680px){.hero .pitch:not(.xi){background:radial-gradient(ellipse at 50% 50%,#ffffff12,transparent 62%),repeating-linear-gradient(180deg,#103323 0 7.6923%,#0D2B1E 7.6923% 15.3846%),#0D2A1D}}
