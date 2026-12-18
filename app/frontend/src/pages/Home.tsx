@@ -16,7 +16,7 @@ export function Home() {
     <div className="mast"><div><p className="kick">{DATA.meta.competition || 'Egyptian Premier League'} · {DATA.meta.season || '2025–26'} · The Final Six</p><h1>Six players their clubs <em>leaned on</em> most</h1>
       <p className="lede">One from each role, chosen by estimated impact on their own team rather than by raw statistics. These are six positional leaders, not a starting line-up.{isDemo() ? <b style={{ color: 'var(--ink)' }}> The statistics in this demo are synthetic.</b> : null}</p></div>
       <div className="stat"><div><b className="num">{fmt(el)}</b><span>Players ranked</span></div><div><b className="num">{DATA.teams.length}</b><span>Clubs</span></div><div><b className="num">{firm}/6</b><span>Picks that hold<br />in 85%+ of weightings</span></div></div></div>
-    <div className="hero"><div className="pitch"><PitchLines />{POS_KEYS.map(k => <Node key={k} k={k} r={R.leaders[k]} on={sel?.pos === k} />)}</div>
+    <div className="hero"><div className="pitch"><PitchLines /><PitchLines upright />{POS_KEYS.map(k => <Node key={k} k={k} r={R.leaders[k]} on={sel?.pos === k} />)}</div>
       <div className="panel why">{sel ? <WhyPanel r={sel} /> : null}</div></div>
     <div className="row w sb" style={{ marginTop: 14, fontSize: 14, color: 'var(--ink2)' }}><span>{fmt(el)} eligible players from {DATA.teams.length} clubs{nMatches ? ` across ${nMatches} matches` : ''}. Eligible means {S.cfg.elig.mode === 'share' ? `at least ${S.cfg.elig.value}% of the club’s minutes` : `at least ${fmt(S.cfg.elig.value)} minutes`}.</span>
       <span>The six change with the <Link to="/lab">model weights and eligibility rule</Link>.</span></div>
@@ -28,9 +28,9 @@ export function Home() {
 
 function Node({ k, r, on }: { k: Pos; r: Row | null; on: boolean }) {
   const [x, y] = POS[k].xy, style = { left: `${x}%`, top: `${y}%` };
-  if (!r) return <div className="node" style={style}><b>No eligible {POS[k].one}</b></div>;
+  if (!r) return <div className="node" data-pos={k} style={style}><b>No eligible {POS[k].one}</b></div>;
   const f = resampleFreq(k)?.by[r.id];
-  return <button className="node" style={style} aria-pressed={on} onClick={() => update(() => { S.homePos = k; })}>
+  return <button className="node" data-pos={k} style={style} aria-pressed={on} onClick={() => update(() => { S.homePos = k; })}>
     <span className="pic"><Avatar r={r} size={88} /><span className="sc">{fmt(r.cpis)}</span>{f ? <span className="p1" data-tip="Share of resampled seasons in which this player still ranks first">P(#1) {fmt(f.top1)}%</span> : null}</span>
     <b>{r.p.name}</b><span>{r.t.name}<br />{POS[k].one}</span></button>;
 }

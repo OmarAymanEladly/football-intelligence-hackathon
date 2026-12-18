@@ -170,7 +170,10 @@ export function RangeBar({ r, c = 'var(--ink)' }: { r: Row; c?: string }) {
     {num(r.cpis) ? <circle cx={X(r.cpis)} cy="12" r="6" fill={c} stroke="var(--panel)" strokeWidth="2" /> : null}
     <text x="4" y="32">0</text><text x={mid} y="32" textAnchor="middle">50 average</text><text x={W - 4} y="32" textAnchor="end">100</text></svg>;
 }
-export const PitchLines = () => <svg viewBox="0 0 105 70" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="101" height="66" />
+/** Pitch markings; `upright` draws the pitch from goal to goal top to bottom, for phones. */
+export const PitchLines = ({ upright }: { upright?: boolean }) => upright ? <svg className="up" viewBox="0 0 70 120" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="66" height="116" />
+  <path d="M2 60H68M16 2V18H54V2M16 118V102H54V118M27 2V7.5H43V2M27 118V112.5H43V118" /><circle cx="35" cy="60" r="9" /><path d="M27.5 18A9 9 0 0 0 42.5 18M27.5 102A9 9 0 0 1 42.5 102" /></svg>
+  : <svg className="flat" viewBox="0 0 105 70" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="101" height="66" />
   <path d="M52.5 2V68M2 16H18V54H2M103 16H87V54H103M2 27H7.5V43H2M103 27H97.5V43H103" /><circle cx="52.5" cy="35" r="9" /><path d="M18 28.5A9 9 0 0 1 18 41.5M87 28.5A9 9 0 0 0 87 41.5" /></svg>;
 
 /** A panel with a heading, shown with an explanation when the dataset lacks the records it needs. */

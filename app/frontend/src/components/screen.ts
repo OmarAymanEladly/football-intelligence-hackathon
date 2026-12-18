@@ -16,6 +16,27 @@ export function useWidth(max: number) {
   return [ref, w] as const;
 }
 
+/** Keyboard and scrolling rules for a modal panel: focus starts inside it and stays there, Escape closes it, the page behind does not scroll. */
+export function useDialog(box: { current: HTMLElement | null }, close: () => void, start = '') {
+  const done = useRef(close);
+  done.current = close;
+  useEffect(() => {
+    const el = box.current!, items = () => [...el.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input,select,textarea,[tabindex="0"]')];
+    ((start && el.querySelector<HTMLElement>(start)) || items()[0])?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); done.current(); return; }
+      if (e.key !== 'Tab') return;
+      const all = items(), first = all[0], last = all[all.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    const scroll = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = scroll; };
+  }, []);
+}
+
 /** A row that scrolls sideways when it does not fit: shows the selected item and fades the side that holds more. */
 export function useStrip<T extends HTMLElement>() {
   const ref = useRef<T>(null), shown = useRef<Element | null>(null);

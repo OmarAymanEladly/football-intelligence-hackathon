@@ -1,5 +1,6 @@
 /* Everything around the page: navigation, search, tooltip and toast. */
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { clamp, POS, TIERS } from '../engine/index.ts';
 import { Fan } from '../fan/progress.ts';
@@ -7,7 +8,7 @@ import { fmt } from '../model/format.ts';
 import { matchesQuery } from '../model/players.ts';
 import { BRAND, cur, DATA, FEATURES, isCustom, isDemo, normW, resamplingOutdated, resetModel, S, savePrefs, tier, update } from '../model/store.ts';
 import { toast, useToast } from '../model/toast.ts';
-import { useStrip } from './screen.ts';
+import { useDialog, useStrip } from './screen.ts';
 import { Avatar, Crest } from './ui.tsx';
 
 const NAV: ([to: string, text: string] | null)[] = [['', 'Final Six'], ['rankings/DM', 'Rankings'], ['discover', 'Discovery'], ['compare', 'Compare'], ['clubs', 'Clubs'], null, ['lab', 'Model lab'], ['method', 'Method'], ...(FEATURES.fanZone ? [null, ['fan', 'Fan Zone'] as [string, string]] : [])];
@@ -52,17 +53,40 @@ const Logo = () => <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="
   <path d="M20 20L8.5 10.5M20 20L32 12M20 20L12 31.5M20 20L31 30" stroke="#EAF6EE" strokeOpacity=".75" strokeWidth="1.3" strokeLinecap="round" />
   <g fill="#EAF6EE"><circle cx="8.5" cy="10.5" r="2.5" /><circle cx="32" cy="12" r="2.5" /><circle cx="12" cy="31.5" r="2.5" /><circle cx="31" cy="30" r="2.5" /></g><circle cx="20" cy="20" r="4.4" fill="#D4FF3A" /></svg>;
 
+const toggleAnalyst = () => { update(() => { S.analyst = !S.analyst; S.method = S.analyst ? 'tech' : 'simple'; savePrefs(); }); toast(S.analyst ? 'Analyst mode on: technical detail shown' : 'Analyst mode off'); };
+const toggleTheme = () => update(() => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; savePrefs(); });
+
+function useHere() {
+  const at = useLocation().pathname.slice(1).split('/')[0];
+  return (to: string) => to.split('/')[0] === at || (at === 'player' && to.startsWith('rank'));
+}
+
 export function Header() {
-  const strip = useStrip<HTMLElement>(), at = useLocation().pathname.slice(1).split('/')[0];
-  const isHere = (to: string) => to.split('/')[0] === at || (at === 'player' && to.startsWith('rank'));
+  const strip = useStrip<HTMLElement>(), isHere = useHere(), path = useLocation().pathname, [open, setOpen] = useState(false), opener = useRef<HTMLButtonElement>(null);
+  useEffect(() => setOpen(false), [path]);
   return <header className="top"><div className="wrap">
+    <button className="ic menu" ref={opener} aria-label="Open menu" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(true)}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5H18M2 10H18M2 15.5H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
     <Link className="brand" to="/" aria-label={`${BRAND} home`}><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></Link>
     <nav className="main strip" ref={strip} id="nav" aria-label="Main">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined}>{n[1]}</Link> : <span key={i} className="gap" />)}</nav>
     <div className="tools"><Search />
-      <button className="ic" id="an" aria-pressed={S.analyst} onClick={() => { update(() => { S.analyst = !S.analyst; S.method = S.analyst ? 'tech' : 'simple'; savePrefs(); }); toast(S.analyst ? 'Analyst mode on: technical detail shown' : 'Analyst mode off'); }}>Analyst<span className="lbl"> mode</span></button>
-      <button className="ic" id="th" aria-label="Switch colour theme" onClick={() => update(() => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; savePrefs(); })}>{S.theme === 'dark' ? 'Light' : 'Dark'}</button>
+      <button className="ic" id="an" aria-pressed={S.analyst} onClick={toggleAnalyst}>Analyst<span className="lbl"> mode</span></button>
+      <button className="ic" id="th" aria-label="Switch colour theme" onClick={toggleTheme}>{S.theme === 'dark' ? 'Light' : 'Dark'}</button>
       {FEATURES.fanZone ? <Link className="ic" id="pts" to="/fan" style={{ textDecoration: 'none' }}>{Fan.points} pts</Link> : null}</div>
-  </div></header>;
+  </div>{open ? createPortal(<Drawer close={() => { setOpen(false); opener.current?.focus(); }} isHere={isHere} />, document.body) : null}</header>;
+}
+
+/** The phone menu: every page, plus the settings that do not fit in a phone header. */
+function Drawer({ close, isHere }: { close: () => void; isHere: (to: string) => boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, close, 'nav [aria-current]');
+  return <div className="drawer" id="drawer"><div className="scrim" onClick={close} />
+    <div className="sheet" ref={box} role="dialog" aria-modal="true" aria-label="Menu">
+      <div className="row sb"><span className="brand"><Logo /><span className="bw"><b>{BRAND}</b><small>Team-relative impact</small></span></span><button className="ic" aria-label="Close menu" onClick={close}>✕</button></div>
+      <nav aria-label="Pages">{NAV.map((n, i) => n ? <Link key={n[0]} to={`/${n[0]}`} aria-current={isHere(n[0]) ? 'page' : undefined} onClick={close}>{n[1]}</Link> : <hr key={i} />)}</nav>
+      <div className="set">
+        <button className="ic" aria-pressed={S.analyst} onClick={toggleAnalyst}><span>Analyst mode</span><span>{S.analyst ? 'On' : 'Off'}</span></button>
+        <button className="ic" onClick={toggleTheme}><span>Colour theme</span><span>{S.theme === 'dark' ? 'Dark' : 'Light'}</span></button>
+        {FEATURES.fanZone ? <Link className="ic" to="/fan" onClick={close} style={{ textDecoration: 'none' }}><span>Fan Zone points</span><span>{Fan.points}</span></Link> : null}</div></div></div>;
 }
 
 export const Footer = () => <footer><div className="wrap"><Status /><span>{BRAND}: which players mattered most to their own teams. Prototype for the KoraStats × Koratech Football Intelligence Hackathon.</span><span>Estimates are associations, not proof of cause.</span></div></footer>;

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { clamp, num, POS, POS_KEYS, type Maybe, type Pos, type Row, type Team } from '../engine/index.ts';
 import { classify, clsDef, CLS } from '../model/classify.ts';
 import type { Point } from '../model/explain.ts';
 import { crestInk, initials, logoOf, onCol, photoOf } from '../model/media.ts';
-import { useStrip } from './screen.ts';
+import { useDialog, useStrip } from './screen.ts';
 import { evidence, type Check } from '../model/players.ts';
 import { DATA, type ClassId } from '../model/store.ts';
 
@@ -59,6 +60,16 @@ export const LimList = ({ items }: { items: string[] }) =>
   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 9 }}>{items.map(t => <li key={t} className="ev l"><span>{t}</span></li>)}</ul>;
 
 /* ---- controls ---- */
+/** A panel over the page: a sheet from the bottom on phones, a centred box on larger screens. */
+export function Modal({ title, close, children, foot }: { title: string; close: () => void; children: ReactNode; foot?: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null), id = useId();
+  useDialog(box, close, '.mbody :is(button,input,select)');
+  return createPortal(<div className="modal"><div className="scrim" onClick={close} />
+    <div className="sheet" ref={box} role="dialog" aria-modal="true" aria-labelledby={id}>
+      <div className="mhd"><h2 id={id}>{title}</h2><button className="ic" aria-label="Close" onClick={close}>✕</button></div>
+      <div className="mbody">{children}</div>{foot ? <div className="mft">{foot}</div> : null}</div></div>, document.body);
+}
+
 export function Seg<T extends string>({ items, value, onPick, label, style }: { items: [id: T, text: string, tip?: string][]; value: T; onPick: (id: T) => void; label?: string; style?: CSSProperties }) {
   const strip = useStrip<HTMLDivElement>();
   return <div className="seg strip" ref={strip} role="group" aria-label={label} style={style}>{items.map(([id, text, tip]) =>
