@@ -67,7 +67,7 @@ describe('settings that leave gaps', () => {
 });
 
 describe('loading', () => {
-  it('shows the demo notice on every page', async () => { for (const p of PAGES.slice(0, 3)) { await open('#' + p); expect(screen.getByRole('note').textContent).toMatch(/DEMO MODE/); cleanup(); } });
+  it('says in the footer of every page that the statistics are synthetic', async () => { for (const p of PAGES) { await open('#' + p); expect(screen.getByRole('contentinfo').textContent).toMatch(/synthetic statistics/); cleanup(); } });
   it('falls back to the bundled data and says so when the API is down', async () => {
     vi.stubGlobal('fetch', async (url: string) => url.includes('/api/') ? answer({}, false) : answer(demo()));
     location.hash = '#/'; render(<HashRouter><App /></HashRouter>);

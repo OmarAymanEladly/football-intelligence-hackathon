@@ -1,7 +1,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router';
 import { POS, type Pos } from './engine/index.ts';
-import { Footer, Header, Strip, Toast, Tooltip } from './components/chrome.tsx';
+import { Footer, Header, Toast, Tooltip } from './components/chrome.tsx';
 import { Un } from './components/ui.tsx';
 import { settleForecast } from './fan/progress.ts';
 import { loadDataset } from './model/source.ts';
@@ -42,7 +42,7 @@ export function App() {
   useEffect(() => { const h = document.querySelector('main h1')?.textContent; document.title = (h ? `${h} | ` : '') + BRAND; });
 
   if (status !== 'ready') return <main><div className="wrap splash" role="status">{status === 'loading' ? <><i aria-hidden="true" /><p>Loading the league…</p></> : <><h1>The data could not be loaded</h1><p className="muted">Neither the server nor the backup copy answered. Check your connection and try again.</p><p><button className="btn pri" onClick={load}>Try again</button></p></>}</div></main>;
-  return <><div className="stick"><Strip /><Header /></div>
+  return <><div className="stick"><Header /></div>
     <main><div className="wrap" id="app"><PageBoundary key={here.pathname + dataVersion()} retry={stateKey()}><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/rankings/:pos?" element={<RankingsPage />} />

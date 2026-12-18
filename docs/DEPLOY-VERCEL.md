@@ -60,7 +60,7 @@ The address is built into the website, so redeploy the website whenever you chan
 
 ## 5. Check the live site
 
-1. Open the website in a private window. The notice at the top says **DEMO MODE** and does **not** say "Backup data".
+1. Open the website in a private window. The footer says "Demo data" and does **not** say "Backup data".
 2. Open a player and a club. The photo and the logo appear.
 3. Run these two commands. Use `curl.exe` in PowerShell, or `curl` elsewhere.
 
@@ -75,7 +75,7 @@ The address is built into the website, so redeploy the website whenever you chan
 
 | What you see | Likely cause |
 | --- | --- |
-| The notice says "Backup data" | The website cannot use the API. Open `/api/health` on the API address. |
+| The footer says "Backup data" | The website cannot use the API. Open `/api/health` on the API address. |
 | `/api/health` works but "Backup data" stays | `VITE_API_BASE_URL` is missing or wrong, or the website was not redeployed after adding it. |
 | "No dataset has been loaded yet" | Step 3 was skipped, or it ran against another database. |
 | "The database is not available" | Check that the database is connected to the API project, then redeploy it. |
