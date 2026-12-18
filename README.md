@@ -15,8 +15,6 @@ explains why, and shows how firm each pick is.
 | Rankings, Player, Compare | How players differ, and what each score is made of |
 | Discovery | Who the usual statistics miss |
 | Clubs | Where a club depends on one player |
-| Model lab | Which picks hold when the assumptions change |
-| Method | How the score works, what it cannot say, and the state of the data |
 | Fan Zone | Games that use the same numbers |
 
 > **Demo data.** The clubs, players, photos and logos are real. Every statistic and result is synthetic until the official
@@ -90,14 +88,15 @@ docs/                 deployment guide
 notebooks/            analysis
 ```
 
-- Scores are calculated in the browser, because the Model lab recalculates them while you move a slider.
+- Scores are calculated in the browser, so changing a setting recalculates them straight away. The Model lab page
+  (#/lab) is still in the code but is not linked from the menus.
 - Postgres holds football data only. Settings, saved comparisons and Fan Zone progress stay in each visitor's browser.
 - If the API does not answer, the app uses a copy of the demo data that ships with it and says so.
 
 ### Load another dataset
 
 The app reads one JSON file that follows data contract v1.0. The fields are defined in
-[types.ts](app/frontend/src/engine/types.ts), and the Method page can download a small example.
+[types.ts](app/frontend/src/engine/types.ts).
 
 ```powershell
 cd app\backend
@@ -105,8 +104,7 @@ cd app\backend
 .venv\Scripts\python -m tacticly_api.import_dataset path\to\file.json           # replaces the current dataset
 ```
 
-The file is checked first. If anything is wrong, the database stays as it was. To try a file without a database, use
-"Connect a dataset" on the Method page. It stays in that browser tab.
+The file is checked first. If anything is wrong, the database stays as it was.
 
 **Do not commit official KoraStats data.** This repository is public.
 
