@@ -12,7 +12,6 @@ import { Discover } from './pages/Discover.tsx';
 import { Fan } from './pages/Fan.tsx';
 import { Home } from './pages/Home.tsx';
 import { Lab } from './pages/Lab.tsx';
-import { Method } from './pages/Method.tsx';
 import { Player } from './pages/Player.tsx';
 import { Rankings } from './pages/Rankings.tsx';
 
@@ -26,7 +25,7 @@ class PageBoundary extends Component<{ children: ReactNode; retry: string }, { e
   }
 }
 
-const RankingsPage = () => { const { pos } = useParams(); return <Rankings pos={pos && Object.hasOwn(POS, pos) ? pos as Pos : 'DM'} />; };
+const RankingsPage = () => { const { pos } = useParams(); return <Rankings pos={pos && Object.hasOwn(POS, pos) ? pos as Pos : 'GK'} />; };
 const PlayerPage = () => <Player id={useParams().id!} />;
 const ComparePage = () => { const { ids } = useParams(); return <Compare ids={ids ? ids.split(',') : S.cmp} />; };
 const ClubsPage = () => <Clubs id={useParams().id} />;
@@ -51,7 +50,6 @@ export function App() {
       <Route path="/discover" element={<Discover />} />
       <Route path="/clubs/:id?" element={<ClubsPage />} />
       <Route path="/lab" element={<Lab />} />
-      <Route path="/method" element={<Method />} />
       <Route path="/fan/:game?" element={<FanPage />} />
       <Route path="*" element={<Un>Page not found. <Link to="/">Go to the Final Six</Link></Un>} />
     </Routes></PageBoundary></div></main><Footer /><Tooltip /><Toast /></>;

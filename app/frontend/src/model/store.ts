@@ -30,17 +30,17 @@ export type Origin = 'api' | 'backup' | 'file';
 export interface LoadMessage { ok: boolean; title: string; lines: string[] }
 
 const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
-const prefs = Store.get<{ theme?: string; analyst?: boolean }>('prefs', {});
+const prefs = Store.get<{ theme?: string }>('prefs', {});
 
 export const S = {
   cfg: clone(DEFAULT_CFG), preset: 'default' as PresetId | null, tier: null as Tier | null,
-  theme: (prefs.theme === 'light' ? 'light' : 'dark') as 'light' | 'dark', analyst: !!prefs.analyst,
-  homePos: 'FW' as Pos, ctxPos: 'FW' as Pos,
+  theme: (prefs.theme === 'light' ? 'light' : 'dark') as 'light' | 'dark', analyst: true,
+  homePos: 'GK' as Pos, ctxPos: 'GK' as Pos,
   rk: { all: false, lens: 'cpis' as LensId, sort: 'cpis', dir: -1, club: '', q: '', min: 0, evidence: '', metric: '', mpct: 0 },
   cmp: [] as string[], cmpRaw: false, saved: Store.get<string[][]>('saved', []),
   disc: { pos: '' as Pos | '', club: '', cat: '' as ClassId | '', sel: null as string | null, table: false },
   cls: { ...DEFAULT_CLS },
-  labPos: 'DM' as Pos, labOpen: false, method: (prefs.analyst ? 'tech' : 'simple') as 'simple' | 'tech', methodPos: 'DM' as Pos, worked: null as string | null,
+  labPos: 'GK' as Pos, labOpen: false,
   clubAudience: 'coach' as 'coach' | 'director' | 'scout', histAll: false,
   origin: 'api' as Origin, loadMsg: null as LoadMessage | null
 };
@@ -63,7 +63,7 @@ export function setDataset(raw: unknown): Report {
   const r = normalise(raw);
   if (r.errors.length || !r.ds) return r;
   REPORT = r; DATA = r.ds; version++; memo.clear();
-  S.tier = null; S.cmp = []; S.worked = null; S.disc.sel = null; S.disc.club = ''; S.rk.club = '';
+  S.tier = null; S.cmp = []; S.disc.sel = null; S.disc.club = ''; S.rk.club = '';
   return r;
 }
 
@@ -125,7 +125,7 @@ export const resampleFreq = (pos: Pos) => cached('f' + stateKey() + pos, () => {
 });
 
 /* ---- actions shared by several pages ---- */
-export const savePrefs = () => Store.set('prefs', { theme: S.theme, analyst: S.analyst });
+export const savePrefs = () => Store.set('prefs', { theme: S.theme });
 export function setPreset(id: PresetId) { S.cfg.w = { ...PRESETS[id].w }; S.preset = id; }
 export function syncPreset() {
   const w = normW(S.cfg.w);

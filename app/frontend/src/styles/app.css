@@ -318,14 +318,11 @@ footer .status{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 18px}
  header.top .wrap{flex-wrap:nowrap;height:62px;padding-top:0;gap:10px}
  .brand{flex:1 1 auto;min-width:0}
  .drawer{display:block;position:fixed;inset:0;z-index:70}
- .drawer .sheet{position:absolute;right:0;top:0;bottom:0;width:min(340px,88vw);background:var(--bg);border-left:1px solid var(--line);padding:9px 14px 22px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;animation:slide .22s ease-out}
- .drawer .sheet>.row{min-height:44px}
- .drawer .search input{width:100%}.drawer .drop{position:static;width:auto;margin-top:6px;box-shadow:none;max-width:none}
+ .drawer .sheet{position:absolute;right:0;top:0;bottom:0;width:min(340px,92vw);background:var(--bg);border-left:1px solid var(--line);padding:9px 14px 22px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;animation:slide .22s ease-out}
+ .drawer .search{flex:none}.drawer .search input{width:100%}.drawer .drop{position:static;width:auto;margin-top:6px;box-shadow:none;max-width:none}
  .drawer nav{display:grid}.drawer nav a{display:flex;align-items:center;min-height:50px;padding:0 14px;font:600 18px/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:var(--ink2);border-left:3px solid transparent}
  .drawer nav a:hover{color:var(--ink);background:var(--raise)}.drawer nav a[aria-current]{color:var(--ink);border-left-color:var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
  .drawer hr{border:0;border-top:1px solid var(--line);margin:8px 0}
- .drawer .set{display:grid;gap:8px;margin-top:auto;padding-top:14px}.drawer .set .ic{justify-content:space-between;width:100%;height:48px;padding:0 14px}
- .drawer .set .ic[aria-pressed=true] span:last-child{font-weight:800}
 }
 .drawer .scrim,.modal .scrim{position:absolute;inset:0;background:#000000b8;animation:fade .2s}
 @keyframes slide{from{transform:translateX(100%)}}@keyframes fade{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes up{from{transform:translateY(100%)}}
@@ -373,3 +370,23 @@ footer .status{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 18px}
 a.wcard:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}.wcard b{display:block;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wcard small{display:block;color:var(--ink2);font-size:12.5px}
 .wcard .bar{margin-top:5px;height:5px}.wcard .num{font:800 20px var(--disp)}
 @media(prefers-reduced-motion:reduce){.wmap .pulse{display:none}}
+
+/* menu top row: logo, points, theme, close */
+.dhd{display:flex;align-items:center;gap:10px;min-height:46px}.dhd .brand{flex:none}.dhd .brand b{font-size:21px}.dtools{display:flex;gap:8px;margin-left:auto}
+.ptbox{display:inline-flex;align-items:center;height:26px;padding:0 8px;border:1px solid var(--accent);border-radius:3px;font:700 13.5px/1 var(--disp);letter-spacing:.04em;color:var(--acc-ink);text-decoration:none;white-space:nowrap;flex:none}
+.ptbox:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ic.theme{padding:0;width:36px}
+@media(max-width:1060px),(pointer:coarse){.ic.theme{width:44px}}
+@media(max-width:350px){.dhd .bw{display:none}}
+
+/* secondary buttons: a lime-tinted fill with a lime edge, so they read as buttons in both themes */
+.btn:not(.pri){background:color-mix(in srgb,var(--volt) 26%,var(--raise));color:var(--ink);box-shadow:inset 0 -2px 0 var(--glow)}
+.btn:not(.pri):hover{background:color-mix(in srgb,var(--volt) 40%,var(--raise))}
+:root[data-theme=light] .btn:not(.pri){background:color-mix(in srgb,var(--volt) 45%,var(--raise))}
+:root[data-theme=light] .btn:not(.pri):hover{background:color-mix(in srgb,var(--volt) 70%,var(--raise))}
+.btn:not(.pri):disabled{background:var(--raise);box-shadow:none}
+
+/* header and menu controls: pills, and a circle for the theme button */
+header.top .search input,.drawer .search input,header.top .ic,.drawer .ic,.ptbox,.menu{border-radius:999px}
+header.top .search input,.drawer .search input{padding:0 16px}header.top #pts,.ptbox{padding:0 12px}
+.drop{border-radius:14px}
